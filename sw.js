@@ -1,8 +1,46 @@
-const CACHE='crazy-aim-v0.2.0';
-const FILES=['./','./index.html','./style.css','./app.js','./engine.js','./tilt.js','./net.js','./avatars.js','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('crazy-aim-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+const CACHE='crazy-aim-v0.2.1';
+const BASE=new URL('./',self.location.href);
+const START=new URL('index.html',BASE).href;
+const FILES=['index.html','style.css','app.js','engine.js','tilt.js','net.js','avatars.js','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'];
+const CORE=new Set(FILES.map(f=>new URL(f,BASE).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ // Always pre-cache a complete fresh version; installation fails cleanly if a file is missing.
+ await cache.addAll([...CORE].map(url=>new Request(url,{cache:'reload'})));
+ await cache.put(BASE.href,(await cache.match(START)).clone());
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(k=>k.startsWith('crazy-aim-')&&k!==CACHE).map(k=>caches.delete(k)));
+ await self.clients.claim();
+})()));
 self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
-  event.respondWith(fetch(event.request).then(resp=>{if(resp.ok){const copy=resp.clone();caches.open(CACHE).then(c=>c.put(event.request,copy));}return resp;}).catch(async()=>await caches.match(event.request)||(event.request.mode==='navigate'?await caches.match('./'):Response.error())));
+ const request=event.request,url=new URL(request.url);
+ // Other games at the same GitHub origin must never be affected.
+ if(request.method!=='GET'||url.origin!==BASE.origin||!url.pathname.startsWith(BASE.pathname))return;
+ const canonical=url.origin+url.pathname;
+ const navigation=request.mode==='navigate';
+ const known=CORE.has(canonical)||canonical===BASE.href;
+ if(!known&&!navigation)return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const key=navigation?START:canonical===BASE.href?START:canonical;
+  let response;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),3500);
+  try{
+   response=await fetch(request,{cache:'no-cache',signal:controller.signal});
+   if(response.ok){
+    try{await cache.put(key,response.clone())}catch{}
+    return response;
+   }
+  }catch{}finally{clearTimeout(timer)}
+  // Handle offline, timeout, and non-200 responses during deployment.
+  const cached=await cache.match(key);
+  if(cached)return cached;
+  if(response)return response;
+  if(navigation)return new Response('<!doctype html><meta charset="utf-8"><title>Crazy Aim Duell</title><h1>Crazy Aim Duell</h1><p>Das Spiel ist noch nicht verfügbar. Öffne es einmal mit Internetverbindung und lade neu.</p><button onclick="location.reload()">Neu laden</button>',{headers:{'Content-Type':'text/html; charset=utf-8'},status:503});
+  return Response.error();
+ })());
 });

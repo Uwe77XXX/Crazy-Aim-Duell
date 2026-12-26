@@ -1,4 +1,4 @@
-# Crazy Aim Duell · Version 0.2.0
+# Crazy Aim Duell · Version 0.2.1
 
 Eigenständiges, frontales Echtzeit-Duell mit den eigenen Figuren aus Number Rush. Dieses Projekt ist **nicht** das bisherige Crazy Throw Duell. Das alte Wurfspiel (V0.7.0) wird dadurch nicht verändert.
 
@@ -21,9 +21,22 @@ Am Desktop: **WASD** zum Zielen, **Pfeiltasten** zum Ausweichen, **Leertaste** z
 1. ZIP entpacken.
 2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; auch die neue Datei tilt.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
 3. Auf die erfolgreiche Bereitstellung durch GitHub Pages warten.
-4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.2.0 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA fordert Querformat an; Betriebssystem und Browser entscheiden letztlich über die Ausrichtung.
+4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.2.1 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA fordert Querformat an; Betriebssystem und Browser entscheiden letztlich über die Ausrichtung.
 
 Nicht in das bestehende Repository crazy-throw-duell hochladen!
+
+### Wichtiger Installations-Fix V0.2.1 (Chrome / Android)
+
+Die bisherige Manifest-ID "./" wird relativ zum Domain-Ursprung aufgelöst. Dadurch konnten mehrere eigene GitHub-Pages-Spiele dieselbe App-ID haben. V0.2.1 nutzt die eindeutige ID "/Crazy-Aim-Duell/" und die explizite Startdatei index.html. Das Spiel hat nun eine sichtbare Ladeanzeige mit Fehlerhinweis und Neu-laden-Button. Der Service Worker lädt die App vollständig und berücksichtigt ausschließlich seinen eigenen Projektpfad.
+
+Nach dem Upload:
+- Die defekte alte Crazy-Aim-Verknüpfung bzw. App entfernen (nicht Chrome oder die anderen Spiele deinstallieren).
+- Den Spiel-Weblink in Chrome öffnen und aktualisieren, bis V0.2.1 angezeigt wird.
+- Im Chrome-Menü App installieren / Zum Startbildschirm hinzufügen wählen und die neue Installation abschließen.
+- Das neue Symbol öffnen. Bei Problemen zunächst den Weblink direkt in Chrome nutzen; bitte nicht pauschal sämtliche Website-Daten der gemeinsamen GitHub-Domain löschen, da andere Spiele betroffen sein können.
+
+Die Manifest-ID-Kollision ist ein konkreter Konfigurationsfehler und eine plausible Ursache für die Startprobleme. Ob sie tatsächlich den jeweiligen Android-Launcherfehler verursacht hat, muss auf dem Gerät geprüft werden. Der neue Worker und Startpfad wurden automatisiert geprüft; ein realer Android-WebAPK-Start konnte nicht nachgestellt werden.
+
 
 ## Zwei Handys
 
@@ -41,7 +54,7 @@ Host berechnet die Spielzustände verbindlich. Aktionen beider Spieler werden sy
 - net.js: bereits im Vorgänger verwendeter WebRTC-Transport, mit eigenem Namensraum und Kopplungscode-Format für dieses Spiel.
 - avatars.js: die 15 eigenen Figuren aus dem Number-Rush-Vorprojekt.
 - PWA: manifest.webmanifest, sw.js, eigene App-Icons, offline-fähige lokale Dateien.
-- tests/engine.test.js und tests/tilt.test.js: automatisierte Node-Tests ohne zusätzliche Pakete.
+- tests/engine.test.js, tests/tilt.test.js und tests/pwa.test.js: automatisierte Node-Tests ohne zusätzliche Pakete.
 
 Lokal: python3 -m http.server 8080 ausführen. http://localhost:8080 öffnen. Die Dateien nicht direkt als file:// laden, da ES-Module und Service Worker einen Webserver benötigen.
 

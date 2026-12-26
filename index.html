@@ -7,11 +7,46 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Crazy Aim Duell</title>
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest?v=0.2.1">
 <link rel="icon" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.js"></script>
+
 </head>
-<body><main id="app"></main><div id="toast" role="status" hidden></div><noscript>Bitte aktiviere JavaScript.</noscript></body>
+<body>
+<main id="app">
+<section class="startup" id="startup">
+  <img src="./assets/icon-192.png" width="72" height="72" alt="">
+  <h1>Crazy Aim Duell</h1>
+  <p id="startupStatus" role="status">Spiel wird geladen …</p>
+  <button id="startupReload" type="button" class="primary">Neu laden</button>
+  <small>V0.2.1</small>
+</section>
+</main>
+<div id="toast" role="status" hidden></div>
+<noscript>Bitte aktiviere JavaScript.</noscript>
+<script>
+  document.getElementById('startupReload').onclick = () => location.reload();
+  setTimeout(() => {
+    const status = document.getElementById('startupStatus');
+    if (status) status.textContent = 'Das Laden dauert länger. Prüfe die Internetverbindung und tippe auf Neu laden.';
+  }, 8000);
+</script>
+<script type="module">
+  // Register even if an app module cannot load, so a failed start can recover.
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  }
+  import('./app.js').catch(error => {
+    console.error('Crazy Aim start failed:', error);
+    let status = document.getElementById('startupStatus');
+    if (!status) {
+      document.getElementById('app').innerHTML = '<section class="startup"><h1>Crazy Aim Duell</h1><p id="startupStatus" role="status"></p><button class="primary" id="startupReload">Neu laden</button></section>';
+      document.getElementById('startupReload').onclick = () => location.reload();
+      status = document.getElementById('startupStatus');
+    }
+    status.textContent = 'Spiel konnte nicht geladen werden. Bitte aktualisieren und erneut versuchen.';
+  });
+</script>
+</body>
 </html>

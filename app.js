@@ -277,4 +277,4 @@ function loop(now){
  if(scene){drawScene(now);if(tilt.enabled)updateTiltUI(now)}requestAnimationFrame(loop);
 }
 home();requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+

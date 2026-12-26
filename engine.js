@@ -1,5 +1,5 @@
 // Crazy Aim Duell: independent host-authoritative real-time game.
-export const VERSION='0.2.0', W=1000,H=600, HP=100, DAMAGE=5, FLIGHT=.42,
+export const VERSION='0.2.1', W=1000,H=600, HP=100, DAMAGE=5, FLIGHT=.42,
  MOVE_SPEED=290,AIM_SPEED=480,RX=55,RY=67, COUNTDOWN=3;
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function vector(x,y){

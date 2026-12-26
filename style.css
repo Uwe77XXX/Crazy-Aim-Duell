@@ -25,3 +25,9 @@
  .tilt-calibrate{font-size:.59rem;min-height:24px;padding:3px 1px}.tilt-panel small{font-size:.57rem}
 }
 @media(max-height:300px) and (orientation:landscape){.tilt-meter{width:55px}.tilt-dot{width:12px;height:12px}.tilt-mark::after{height:39px}.tilt-switch,.tilt-calibrate{min-height:20px;font-size:.56rem}.action-rail .dpad{max-width:70px}}
+
+/* Installation/startup state: visible even while the game module is loading. */
+.startup{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px;background:#111a2b;color:#f6fafc}
+.startup img{border-radius:16px;box-shadow:0 6px 24px #0005}
+.startup p{max-width:380px;color:#a8bed0}
+.startup small{color:#8da6b6}
