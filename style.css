@@ -7,3 +7,21 @@
 @media (max-height:500px) and (orientation:landscape){.page{gap:8px;padding:7px 12px}.hero{min-height:87px;padding:8px 15px}.hero h1{font-size:2rem}.hero p{margin-top:4px;font-size:.72rem}.hero-scene>div:not(.hero-reticle){width:79px;height:79px}.hero-reticle{font-size:2.5rem}.home-grid{gap:8px}.panel{padding:9px;gap:7px}.panel h2{font-size:.95rem}.avatars{max-height:104px;gap:3px}.avatar{min-height:47px;padding:1px}.avatar svg{height:32px;width:32px}.avatar small{font-size:.49rem}.mode-btn{min-height:39px;font-size:.83rem;padding:5px 9px;gap:8px}.mode-btn span{font-size:1.15rem}.mode-btn small{font-size:.64rem}.page button:not(.avatar):not(.mode-btn){padding:6px 9px;font-size:.74rem}.page input{padding:6px 9px;font-size:.8rem}.rules article{padding:6px;gap:3px}.rules p{font-size:.68rem}.rules strong{font-size:.76rem}.page p{font-size:.76rem}.match svg{height:50px}.countdown{min-height:190px}.game{gap:5px}.health{height:8px}.hud{gap:8px}.fight-layout{gap:6px}.control-rail{padding:4px;gap:5px}.action-rail{gap:5px}.joystick{max-width:min(100%,120px)}.dpad{max-width:min(100%,calc((100svh - 120px)*.59),112px)}.throw-btn{min-height:52px;padding:4px 2px}.control-caption{font-size:.59rem}.arena-legend{gap:7px}.control-title{font-size:.61rem}}
 @media (max-width:600px) and (orientation:portrait){.home-grid{grid-template-columns:1fr;gap:10px}.hero{padding:16px;min-height:125px}.hero-scene{gap:4px}.hero-scene>div:not(.hero-reticle){width:60px;height:70px}.hero-reticle{font-size:2rem}.hero h1{font-size:2.1rem}.page{padding:12px;gap:10px}.rules{grid-template-columns:1fr}.game{height:100dvh;gap:9px}.fight-layout{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px}.arena-wrap{grid-column:1/3;grid-row:1}.arena{width:min(100%,calc((100cqh - 17px)*1.666667))}.aim-rail{grid-column:1;grid-row:2;min-height:185px}.action-rail{grid-column:2;grid-row:2;min-height:185px}.dpad{max-width:100px}.joystick{max-width:130px}.throw-btn{min-height:56px}.orientation-hint{display:block;color:var(--muted);font-size:.67rem;text-align:center}.hud-center small{font-size:.6rem}.hud{gap:6px}}
 @media(max-height:300px) and (orientation:landscape){.control-caption{display:none}.control-rail{gap:3px}.throw-btn{min-height:39px}.dpad{max-width:85px}.joystick{max-width:100px}.arena-legend{display:none}.arena{max-height:100%;width:min(100%,calc(100cqh*1.666667))}}
+
+/* V0.2: local sensor steering; keep the throw button and the fallback compact. */
+.tilt-switch{padding:5px 4px;line-height:1.15;font-size:clamp(.65rem,1.3vw,.77rem);width:100%;max-width:145px;border-color:#58758b;background:#223b50;color:#d4e4ee;min-height:27px}
+.tilt-switch.tilt-active,button.tilt-active{background:#1b544f;border-color:#71ebdd;color:#a6f9ed}
+.tilt-panel{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:0}
+.tilt-meter{position:relative;width:min(78px,80%);aspect-ratio:1;border:1.5px solid #67908e;border-radius:50%;background:radial-gradient(circle,#2a4b5c 0 23%,#1d3348 24% 54%,#527a882f 55% 57%,#152b3f 58%);flex-shrink:0}
+.tilt-mark{position:absolute;inset:calc(50% - 1px) 7px;background:#9cbecc50}
+.tilt-mark::after{content:'';position:absolute;left:50%;top:50%;width:2px;height:60px;background:#9cbecc50;transform:translate(-50%,-50%)}
+.tilt-dot{position:absolute;left:50%;top:50%;width:16px;height:16px;border:2px solid #a6fff5;border-radius:50%;background:#71ebdd;box-shadow:0 0 9px #71ebdd80;transform:translate(-50%,-50%);pointer-events:none}
+.tilt-panel small{font-size:.64rem;line-height:1.15;text-align:center;color:#abd6d5}
+.tilt-calibrate{width:100%;padding:5px 2px;font-size:.66rem;line-height:1.2;background:#20384d;border-color:#526f84}
+@media(max-height:500px) and (orientation:landscape){
+ .action-rail{gap:4px}.action-rail .dpad{max-width:min(100%,calc((100svh - 150px)*.59),112px)}
+ .tilt-switch{font-size:.62rem;min-height:24px;padding:4px 2px}
+ .tilt-panel{gap:3px}.tilt-meter{width:min(64px,80%)}.tilt-mark::after{height:45px}
+ .tilt-calibrate{font-size:.59rem;min-height:24px;padding:3px 1px}.tilt-panel small{font-size:.57rem}
+}
+@media(max-height:300px) and (orientation:landscape){.tilt-meter{width:55px}.tilt-dot{width:12px;height:12px}.tilt-mark::after{height:39px}.tilt-switch,.tilt-calibrate{min-height:20px;font-size:.56rem}.action-rail .dpad{max-width:70px}}

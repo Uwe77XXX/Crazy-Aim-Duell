@@ -1,4 +1,4 @@
-# Crazy Aim Duell · Version 0.1.0
+# Crazy Aim Duell · Version 0.2.0
 
 Eigenständiges, frontales Echtzeit-Duell mit den eigenen Figuren aus Number Rush. Dieses Projekt ist **nicht** das bisherige Crazy Throw Duell. Das alte Wurfspiel (V0.7.0) wird dadurch nicht verändert.
 
@@ -8,6 +8,7 @@ Eigenständiges, frontales Echtzeit-Duell mit den eigenen Figuren aus Number Rus
 - Linker Joystick: Zielkreuz frei über das Spielfeld bewegen. Je weiter der Joystick bewegt wird, desto schneller bewegt sich das Zielkreuz. Beim Loslassen bleibt das Zielkreuz an seiner Position.
 - Rechts oben: **WERFEN**. Jeder Tipp wirft sofort einen neuen Wattebausch zum aktuellen Zielpunkt. Kein Shop, keine Kosten, keine Nachladezeit. Kein automatisches Dauerfeuer beim Halten.
 - Rechts unten: Steuerkreuz gedrückt halten, um die eigene Figur nach links, rechts, oben, unten oder diagonal zu bewegen. Zielkreuz und eigene Figur sind unabhängig voneinander und können per Multitouch gleichzeitig gesteuert werden.
+- **Alternative Neigungssteuerung (V0.2):** Im Hauptmenü, in der Einführung oder im Duell „Neigung“ aktivieren. Wenn der Browser fragt, Zugriff auf Bewegung/Orientierung erlauben. Das Handy dabei wie gewohnt ruhig halten, damit die neutrale Haltung erfasst wird. Kippen bewegt nur die eigene Figur; der linke Joystick steuert weiterhin das Zielkreuz. Kleine Neigungen bis ca. 3° werden ignoriert. Die Bewegung wird bis ca. 20° stärker; die Maximalgeschwindigkeit entspricht dem Steuerkreuz. Beide Querformat-Richtungen und Hochformat werden berücksichtigt. Bei Ausrichtungswechsel wird neu kalibriert. Über „Neu kalibrieren“ kann die Neutralposition jederzeit zurückgesetzt werden. Über „Steuerkreuz“ wird auf die bisherige Bedienung gewechselt. Jeder Spieler wählt unabhängig. Rohe Sensordaten bleiben lokal; nur der Bewegungsvektor wird zum Host gesendet. Ohne Sensorfreigabe bzw. ohne Signal bleibt das Steuerkreuz verfügbar. Aktivierung gilt bis zum Neuladen der App.
 - Ein Wurf trifft nach 0,42 Sekunden am festgelegten Zielpunkt ein. Die rote Warnmarkierung zeigt einen ankommenden Wurf. Der Gegner kann in dieser kurzen Flugzeit ausweichen. Es gibt keine automatische Verfolgung der Figur.
 - Beide beginnen mit 100 LP. Jeder Treffer verursacht 5 LP Schaden. Nach 20 Treffern ist die gegnerische Figur besiegt. Kein Zeitlimit. Beide können gleichzeitig werfen; gleichzeitige tödliche Treffer ergeben ein Unentschieden.
 - Ziel- und Ausweichgeschwindigkeit sind für beide menschlichen Spieler gleich. Der Bot bewegt sich eigenständig, zielt mit einer begrenzten Geschwindigkeit und wirft in unregelmäßigen Abständen. Er ist absichtlich nicht perfekt.
@@ -15,14 +16,12 @@ Eigenständiges, frontales Echtzeit-Duell mit den eigenen Figuren aus Number Rus
 
 Am Desktop: **WASD** zum Zielen, **Pfeiltasten** zum Ausweichen, **Leertaste** zum Werfen. Die Bildschirmsteuerung ist auch mit der Maus bedienbar.
 
-## Neues GitHub-Repository
+## Update auf GitHub Pages
 
 1. ZIP entpacken.
-2. **Neues**, öffentliches Repository crazy-aim-duell erstellen.
-3. Alle Dateien und Ordner aus dem Archiv direkt in die Wurzelebene des neuen Repositories hochladen. index.html muss direkt auf der obersten Ebene liegen.
-4. Settings → Pages → Deploy from a branch → main / (root) → Save.
-5. Nach erfolgreicher Bereitstellung lautet die voraussichtliche Adresse: https://<GitHub-Name>.github.io/crazy-aim-duell/
-6. Auf beiden Handys öffnen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA fordert Querformat an; Betriebssystem und Browser entscheiden letztlich über die Ausrichtung.
+2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; auch die neue Datei tilt.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
+3. Auf die erfolgreiche Bereitstellung durch GitHub Pages warten.
+4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.2.0 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA fordert Querformat an; Betriebssystem und Browser entscheiden letztlich über die Ausrichtung.
 
 Nicht in das bestehende Repository crazy-throw-duell hochladen!
 
@@ -38,15 +37,16 @@ Host berechnet die Spielzustände verbindlich. Aktionen beider Spieler werden sy
 
 - engine.js: host-seitige Bewegung, Flugzeit, Treffer, LP, gleichzeitige Würfe und Bot-Logik.
 - app.js: deutsche Oberfläche, Avatarwahl, Joystick und Steuerkreuz mit unabhängigen Pointer-IDs, Animation, lokale Eingabe und Netzwerk-Synchronisierung.
+- tilt.js: Sensordaten in Bildschirmachsen, Neutralreferenz, Geschwindigkeitskennlinie, Totzone, Glättung und sicherer Stopp bei Sensorausfall.
 - net.js: bereits im Vorgänger verwendeter WebRTC-Transport, mit eigenem Namensraum und Kopplungscode-Format für dieses Spiel.
 - avatars.js: die 15 eigenen Figuren aus dem Number-Rush-Vorprojekt.
 - PWA: manifest.webmanifest, sw.js, eigene App-Icons, offline-fähige lokale Dateien.
-- tests/engine.test.js: automatisierte Node-Tests ohne zusätzliche Pakete.
+- tests/engine.test.js und tests/tilt.test.js: automatisierte Node-Tests ohne zusätzliche Pakete.
 
 Lokal: python3 -m http.server 8080 ausführen. http://localhost:8080 öffnen. Die Dateien nicht direkt als file:// laden, da ES-Module und Service Worker einen Webserver benötigen.
 
 Regeltests: npm test. Keine Installation zusätzlicher npm-Abhängigkeiten notwendig.
 
-## Grenzen der ersten Version
+## Grenzen der Testversion
 
-Trefferradius, Geschwindigkeit, Flugzeit und Bot-Verhalten sind erste Balancewerte. Der Host hat die volle Kontrolle über die Simulation; kein kryptografischer Manipulationsschutz. Ein Sicherheitslimit von 256 gleichzeitig fliegenden Bällen pro Spieler schützt nur vor automatisiertem Nachrichten-Flooding und ist kein Nachladetimer. Der Browser-Test war in der Arbeitsumgebung wegen fehlendem Zugriff auf den lokalen Webserver nicht möglich; die Spiel-Logik wurde automatisiert geprüft. Das tatsächliche Erlebnis im Querformat und die Kopplung zwischen zwei Smartphones bitte nach GitHub-Pages-Veröffentlichung testen.
+Trefferradius, Geschwindigkeit, Flugzeit und Bot-Verhalten sind erste Balancewerte. Der Host hat die volle Kontrolle über die Simulation; kein kryptografischer Manipulationsschutz. Ein Sicherheitslimit von 256 gleichzeitig fliegenden Bällen pro Spieler schützt nur vor automatisiertem Nachrichten-Flooding und ist kein Nachladetimer. Der Browser-Test war in der Arbeitsumgebung wegen fehlendem Zugriff auf den lokalen Webserver nicht möglich; die Spiel-Logik wurde automatisiert geprüft. Die Neigungssteuerung wurde mit simulierten Sensordaten für beide Querformatrichtungen und die Spielintegration geprüft. Die tatsächliche Sensorfreigabe, Richtungsempfindung und Bedienung müssen auf echten Android- und iOS-Geräten ausprobiert werden. Wenn der Sensor keine Daten liefert, wird die Bewegung gestoppt; beim ersten Ausbleiben des Signals wird das Steuerkreuz wieder angeboten.

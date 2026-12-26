@@ -1,6 +1,7 @@
 import {VERSION,W,H,HP,DAMAGE,FLIGHT,MOVE_SPEED,RX,RY,clamp,limitPosition,moveAim,vector,newMatch,action,tick,view,stopMovement} from './engine.js';
 import {avatarNames,avatarArt} from './avatars.js';
 import {OnlineLink,LocalLink} from './net.js';
+import {TiltInput} from './tilt.js';
 const app=document.querySelector('#app'),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
@@ -11,6 +12,7 @@ profile.avatar=clamp(Math.trunc(Number(profile.avatar)||0),0,14);
 let haptics=read('cad-haptics',true),sound=read('cad-sound',true),audioCtx=null,installPrompt=null,toastTimer,wake=null;
 let state=null,current=null,scene=null,role=null,seat=0,net=null,connected=false,guestToken=null,token='',mode='',phaseKey='',lastMessage=0,lastSent=0,lastPing=0,lastEvent=0,viewAt=0,lobbyTab='online',lobbyStatus='';
 let aim={x:W/2,y:H/2},touchAim={x:0,y:0},touchMove={x:0,y:0},keys=new Set(),lastMove={x:0,y:0},lastMoveAt=0;
+const tilt=new TiltInput();let tiltPending=false,tiltAttempt=0;
 const b=(id,label,cls='')=>'<button id="'+id+'" class="'+cls+'">'+label+'</button>';
 const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
 const header=(page='')=>'<header class="page-head"><div class="brand"><span class="brand-icon">⊕</span> CRAZY AIM <span>DUELL</span></div><small>'+esc(page? page+' · ':'')+'V'+VERSION+'</small></header>';
@@ -21,7 +23,66 @@ function saveProfile(){if($('name'))profile.name=$('name').value.trim().slice(0,
 async function requestWake(){try{if(wake||!navigator.wakeLock||document.visibilityState!=='visible')return;wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}catch{}}
 function releaseWake(){try{wake?.release()}catch{}wake=null}
 function closeNet(){const n=net;net=null;try{n?.close()}catch{}connected=false;guestToken=null}
-function clearInputs(send=true){touchAim={x:0,y:0};touchMove={x:0,y:0};keys.clear();lastMove={x:0,y:0};lastMoveAt=0;if(send&&current?.phase==='battle'&&connected)dispatch({type:'move',x:0,y:0});if(scene){$('aimKnob')?.style.setProperty('transform','translate(-50%,-50%)');document.querySelectorAll('.direction.active').forEach(el=>el.classList.remove('active'))}}
+function screenAngle(){
+ const modern=window.screen?.orientation?.angle,legacy=window.orientation;
+ return Number.isFinite(modern)&&!(modern===0&&Number.isFinite(legacy)&&legacy!==0)?modern:Number.isFinite(legacy)?legacy:0;
+}
+function updateTiltUI(now=performance.now()){
+ const toggle=$('tiltToggle'),panel=$('tiltPanel'),pad=$('movePad');
+ if(toggle){
+  const game=!!panel;
+  const text=tiltPending?'Sensor wird geprüft …':game?(tilt.enabled?'✥ Steuerkreuz':'📱 Neigung'):(tilt.enabled?'📱 Neigung: an':'📱 Neigung: aus');
+  if(toggle.textContent!==text)toggle.textContent=text;
+  toggle.disabled=tiltPending;toggle.setAttribute('aria-pressed',String(tilt.enabled));toggle.classList.toggle('tilt-active',tilt.enabled);
+ }
+ if(panel&&pad){panel.hidden=!tilt.enabled;pad.hidden=tilt.enabled}
+ if(tilt.enabled&&panel){
+  const status=tilt.status(now),m=tilt.read(now),dot=$('tiltDot'),label=$('tiltStatus'),cal=$('tiltCalibrate');
+  if(dot)dot.style.transform='translate(calc(-50% + '+m.x*24+'px),calc(-50% + '+m.y*24+'px))';
+  const labelText=status==='ready'?'Neigung aktiv':status==='stale'?'Sensor pausiert':'Halte das Handy ruhig …';if(label&&label.textContent!==labelText)label.textContent=labelText;
+  if(cal)cal.disabled=status!=='ready';
+ }
+}
+async function toggleTilt(){
+ if(tiltPending)return;
+ if(tilt.enabled){
+  ++tiltAttempt;tilt.disable();clearInputs();updateTiltUI();tell('Steuerkreuz aktiv');return;
+ }
+ if(!window.isSecureContext||!window.DeviceOrientationEvent){tell('Neigungssensor hier nicht verfügbar. Steuerkreuz bleibt aktiv.');return}
+ tiltPending=true;const attempt=++tiltAttempt;updateTiltUI();
+ try{
+  // iOS requires this permission request directly within the button's user gesture.
+  if(typeof window.DeviceOrientationEvent.requestPermission==='function'){
+   const permission=await window.DeviceOrientationEvent.requestPermission();
+   if(permission!=='granted')throw new Error('needPermission');
+  }
+  if(attempt!==tiltAttempt)return;
+  clearInputs();tilt.enable();updateTiltUI();tell('Handy in bequemer Haltung halten. Neutralstellung wird erfasst.');
+  setTimeout(()=>{
+   if(attempt===tiltAttempt&&tilt.enabled&&!tilt.last){
+    tilt.disable();clearInputs();updateTiltUI();tell('Kein Neigungssignal. Bitte Browser-Einstellungen prüfen. Steuerkreuz aktiv.');
+   }
+  },3000);
+ }catch(e){if(attempt===tiltAttempt){tilt.disable();tell('Keine Sensorfreigabe. Steuerkreuz bleibt aktiv.')}}
+ finally{if(attempt===tiltAttempt){tiltPending=false;updateTiltUI()}}
+}
+function calibrateTilt(){
+ if(tilt.enabled){
+  // Zero movement immediately, then keep the currently sampled holding position.
+  clearInputs();
+  tell(tilt.neutral?'Neutralstellung gespeichert':'Warte auf Sensorsignal …');updateTiltUI();
+ }
+}
+window.addEventListener('deviceorientation',e=>{
+ if(!tilt.enabled||document.visibilityState==='hidden')return;
+ const first=!tilt.last;
+ if(tilt.feed(e.beta,e.gamma,screenAngle(),performance.now())&&first)updateTiltUI();
+},true);
+function rotationChanged(){if(tilt.enabled){tilt.invalidate();clearInputs();updateTiltUI()}}
+window.addEventListener('orientationchange',rotationChanged);
+window.screen?.orientation?.addEventListener?.('change',rotationChanged);
+function bindTiltControls(){on('tiltToggle',toggleTilt);on('tiltCalibrate',calibrateTilt);updateTiltUI()}
+function clearInputs(send=true){if(tilt.enabled)tilt.recenter(performance.now());touchAim={x:0,y:0};touchMove={x:0,y:0};keys.clear();lastMove={x:0,y:0};lastMoveAt=0;if(send&&current?.phase==='battle'&&connected)dispatch({type:'move',x:0,y:0});if(scene){$('aimKnob')?.style.setProperty('transform','translate(-50%,-50%)');document.querySelectorAll('.direction.active').forEach(el=>el.classList.remove('active'))}}
 function reset(){clearInputs(false);closeNet();state=null;current=null;scene=null;role=null;mode='';seat=0;phaseKey='';lastEvent=0;releaseWake();$('disconnectOverlay')?.remove();$('leaveOverlay')?.remove()}
 function drawAvatars(){
  $('avatars').innerHTML=avatarNames.map((name,i)=>'<button class="avatar '+(profile.avatar===i?'active':'')+'" data-index="'+i+'" aria-pressed="'+(profile.avatar===i)+'">'+avatarArt(i,50)+'<small>'+esc(name)+'</small></button>').join('');
@@ -32,14 +93,14 @@ function home(){
  '<div class="hero"><div><div class="eyebrow">FRONTAL-DUELL</div><h1>Crazy Aim<span>Duell</span></h1><p>Zielkreuz. Wattebausch. Ausweichen.</p></div><div class="hero-scene"><div id="heroMe">'+avatarArt(profile.avatar,140)+'</div><div class="hero-reticle">⊕</div><div>'+avatarArt((profile.avatar+8)%15,140)+'</div></div></div>'+
  '<div class="home-grid"><section class="panel"><div class="row heading"><h2>Deine Figur</h2><small>Number Rush</small></div><label for="name" class="sr-only">Dein Spielername</label><input id="name" value="'+esc(profile.name||'Spieler')+'" maxlength="20" placeholder="Spielername"><div id="avatars" class="avatars"></div></section>'+
  '<section class="panel actions"><h2>Duell starten</h2><button class="primary mode-btn" id="multi"><span>📱</span><div>2 Handys<small>Mitspieler im WLAN / online</small></div></button><button class="mode-btn" id="bot"><span>🤖</span><div>Training gegen Bot<small>Zielen und ausweichen üben</small></div></button>'+b('help','Spielregeln','ghost')+'</section></div>'+
- '<footer>'+b('sound',sound?'🔊 Ton an':'🔇 Ton aus','ghost')+b('haptics',haptics?'📳 Vibration an':'📴 Vibration aus','ghost')+b('install','App installieren','ghost')+'</footer></section>';
- drawAvatars();$('name').onchange=saveProfile;
+ '<footer>'+b('sound',sound?'🔊 Ton an':'🔇 Ton aus','ghost')+b('haptics',haptics?'📳 Vibration an':'📴 Vibration aus','ghost')+b('tiltToggle','✥ Ausweichen: Steuerkreuz','ghost')+b('install','App installieren','ghost')+'</footer></section>';
+ drawAvatars();bindTiltControls();$('name').onchange=saveProfile;
  on('multi',()=>{saveProfile();beep();lobby()});on('bot',()=>{saveProfile();beep();startBot()});on('help',help);
  on('sound',()=>{sound=!sound;store('cad-sound',sound);$('sound').textContent=sound?'🔊 Ton an':'🔇 Ton aus';beep()});
  on('haptics',()=>{haptics=!haptics;store('cad-haptics',haptics);$('haptics').textContent=haptics?'📳 Vibration an':'📴 Vibration aus';buzz(35)});
  on('install',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else tell('Android: Browser-Menü → App installieren. iPhone: Teilen → Zum Home-Bildschirm.')});
 }
-function help(){app.innerHTML='<section class="page narrow">'+header('Anleitung')+'<section class="panel"><h1>So spielt ihr</h1><p>Beide starten mit 100 LP. Der Gegner steht frontal vor dir, deine eigene Figur ist transparent.</p><div class="rules"><article><strong>Linker Joystick</strong><p>Bewege dein Fadenkreuz in jede Richtung. Beim Loslassen bleibt es an seinem Zielpunkt.</p></article><article><strong>Rechts: Werfen</strong><p>Ein Tipp wirft einen Wattebausch zum aktuellen Zielpunkt. Unbegrenzt viele Würfe, keine Kosten, keine Nachladezeit.</p></article><article><strong>Rechts unten: Ausweichen</strong><p>Halte das Steuerkreuz in die gewünschte Richtung. Ein ankommender Wattebausch trifft erst nach 0,42 s. Bewege deine transparente Figur weg von der Warnmarkierung.</p></article></div><p>Jeder Treffer kostet 5 LP. Wer zuerst 0 LP hat, verliert. Am Computer: WASD = zielen, Pfeiltasten = bewegen, Leertaste = werfen.</p>'+b('home','Zurück','primary')+'</section></section>';on('home',home)}
+function help(){app.innerHTML='<section class="page narrow">'+header('Anleitung')+'<section class="panel"><h1>So spielt ihr</h1><p>Beide starten mit 100 LP. Der Gegner steht frontal vor dir, deine eigene Figur ist transparent.</p><div class="rules"><article><strong>Linker Joystick</strong><p>Bewege dein Fadenkreuz in jede Richtung. Beim Loslassen bleibt es an seinem Zielpunkt.</p></article><article><strong>Rechts: Werfen</strong><p>Ein Tipp wirft einen Wattebausch zum aktuellen Zielpunkt. Unbegrenzt viele Würfe, keine Kosten, keine Nachladezeit.</p></article><article><strong>Rechts unten: Ausweichen</strong><p>Wähle das Steuerkreuz oder die Neigungssteuerung. Halte das Handy zur Kalibrierung bequem und ruhig. Kippe es nach links, rechts, vorne oder hinten; je stärker, desto schneller. Ein ankommender Wattebausch trifft erst nach 0,42 s. Bewege deine transparente Figur weg von der Warnmarkierung.</p></article></div><p>Jeder Treffer kostet 5 LP. Wer zuerst 0 LP hat, verliert. Am Computer: WASD = zielen, Pfeiltasten = bewegen, Leertaste = werfen.</p>'+b('home','Zurück','primary')+'</section></section>';on('home',home)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 function lobby(tab=lobbyTab){reset();lobbyTab=tab;lobbyStatus='';app.innerHTML='<section class="page narrow">'+header('Multiplayer')+'<div class="row heading"><h1>2 Handys koppeln</h1>'+b('back','Zurück','ghost')+'</div><div class="tabs">'+b('onlineTab','Raumcode',tab==='online'?'active':'')+b('localTab','Lokal / Hotspot',tab==='local'?'active':'')+'</div><section class="panel" id="lobbyBody">'+(tab==='online'?'<h2>Mit Raumcode</h2><p>Beide öffnen dieselbe Version. Erstellt einen Raum und gebt den sechsstelligen Code auf dem zweiten Handy ein. Für die Kopplung ist Internet erforderlich.</p>'+b('host','Raum erstellen','primary')+'<div class="row"><input id="roomInput" inputmode="numeric" maxlength="6" placeholder="6-stelliger Raumcode" aria-label="Raumcode">'+b('join','Beitreten','accent')+'</div>':'<h2>Im selben WLAN / Hotspot</h2><p>Manuelle Kopplung ohne Signalisierungsserver: Einladung und Antwortcode zwischen beiden Geräten austauschen.</p>'+b('localHost','Handy 1 · Einladung erstellen','primary')+b('localGuest','Handy 2 · Einladung eingeben','accent'))+'<div id="netStatus" class="status">Bereit</div></section></section>';
  on('back',home);on('onlineTab',()=>lobby('online'));on('localTab',()=>lobby('local'));on('host',()=>onlineStart(true));on('join',()=>onlineStart(false));on('localHost',()=>localStart(true));on('localGuest',()=>localStart(false))
@@ -76,7 +137,7 @@ function networkData(m){
   if(role==='host'){
    if(guestToken&&guestToken!==m.token){net.send({type:'error',message:'Raum bereits belegt'});return}
    if(!m.profile||typeof m.token!=='string')return;
-   guestToken=m.token;connected=true;hideDisconnect();
+   guestToken=m.token;if(!connected&&tilt.enabled)tilt.recenter(performance.now());connected=true;hideDisconnect();
    if(!state){state=newMatch([profile,m.profile]);beginMatch()}else{state.paused=false;stopMovement(state)}
    sendState(true);
   }
@@ -90,7 +151,7 @@ function networkData(m){
   if(m.type==='leave'){home();tell('Mitspieler hat das Duell verlassen.');return}
  }
  if(role==='guest'&&m.type==='state'&&m.state&&Array.isArray(m.state.players)&&m.state.players.length===2){
-  connected=true;hideDisconnect();if(m.state.phase!=='ended')requestWake();setView(m.state);return;
+  if(!connected&&tilt.enabled)tilt.recenter(performance.now());connected=true;hideDisconnect();if(m.state.phase!=='ended')requestWake();setView(m.state);return;
  }
  if(role==='guest'&&m.type==='endedByLeave'){home();tell('Mitspieler hat das Duell verlassen.')}
 }
@@ -105,7 +166,7 @@ function dispatch(a){
 function showDisconnect(){if($('disconnectOverlay'))return;const el=document.createElement('div');el.id='disconnectOverlay';el.className='overlay';el.innerHTML='<div class="panel center"><h2>Verbindung unterbrochen</h2><p>Das Duell ist pausiert. '+(mode==='online'?'Wiederverbindung wird versucht.':'Bitte WLAN oder Hotspot prüfen.')+'</p>'+b('leaveDisconnected','Verlassen','ghost')+'</div>';document.body.append(el);on('leaveDisconnected',leavePrompt)}
 function hideDisconnect(){$('disconnectOverlay')?.remove()}
 function leavePrompt(){
- if($('leaveOverlay'))return;clearInputs();const el=document.createElement('div');el.id='leaveOverlay';el.className='overlay';el.innerHTML='<div class="panel center"><h2>Duell verlassen?</h2><p>Das laufende Spiel endet.</p><div class="row">'+b('stay','Weiterspielen','primary')+b('leaveNow','Verlassen','ghost')+'</div></div>';document.body.append(el);on('stay',()=>el.remove());on('leaveNow',()=>{net?.send({type:role==='host'?'endedByLeave':'leave',token});home()})
+ if($('leaveOverlay'))return;clearInputs();const el=document.createElement('div');el.id='leaveOverlay';el.className='overlay';el.innerHTML='<div class="panel center"><h2>Duell verlassen?</h2><p>Das laufende Spiel endet.</p><div class="row">'+b('stay','Weiterspielen','primary')+b('leaveNow','Verlassen','ghost')+'</div></div>';document.body.append(el);on('stay',()=>{el.remove();clearInputs()});on('leaveNow',()=>{net?.send({type:role==='host'?'endedByLeave':'leave',token});home()})
 }
 function setView(s){
  if(!s)return;current=s;viewAt=performance.now();const key=s.phase+':'+s.phaseId;
@@ -114,8 +175,8 @@ function setView(s){
 }
 function renderBriefing(){
  const me=current.players[seat],other=current.players[1-seat];
- app.innerHTML='<section class="page narrow">'+header('Duell')+'<section class="panel"><div class="match"><div>'+avatarArt(me.avatar,80)+'<b>'+esc(me.name)+'</b><small id="myReady"></small></div><strong>100 LP<br>VS<br>100 LP</strong><div>'+avatarArt(other.avatar,80)+'<b>'+esc(other.name)+'</b><small id="otherReady"></small></div></div><div class="rules"><article><strong>🎯 Zielen</strong><p>Linker Joystick bewegt dein Zielkreuz.</p></article><article><strong>⚪ Werfen</strong><p>Rechts tippen: beliebig viele Wattebäusche. 5 LP pro Treffer.</p></article><article><strong>↔ Ausweichen</strong><p>Steuerkreuz rechts unten bewegt deine transparente Figur.</p></article></div><p>Weiche der roten Warnmarkierung aus, bevor der gegnerische Wattebausch ankommt.</p><div class="row">'+b('ready','Bereit · Duell starten','primary')+b('leave','Verlassen','ghost')+'</div></section></section>';
- on('ready',()=>{dispatch({type:'ready'});beep()});on('leave',leavePrompt);updateBriefing();
+ app.innerHTML='<section class="page narrow">'+header('Duell')+'<section class="panel"><div class="match"><div>'+avatarArt(me.avatar,80)+'<b>'+esc(me.name)+'</b><small id="myReady"></small></div><strong>100 LP<br>VS<br>100 LP</strong><div>'+avatarArt(other.avatar,80)+'<b>'+esc(other.name)+'</b><small id="otherReady"></small></div></div><div class="rules"><article><strong>🎯 Zielen</strong><p>Linker Joystick bewegt dein Zielkreuz.</p></article><article><strong>⚪ Werfen</strong><p>Rechts tippen: beliebig viele Wattebäusche. 5 LP pro Treffer.</p></article><article><strong>↔ Ausweichen</strong><p>Steuerkreuz oder Handy-Neigung bewegt deine transparente Figur. Wähle die Steuerung für dein Gerät.</p></article></div><p>Weiche der roten Warnmarkierung aus, bevor der gegnerische Wattebausch ankommt.</p><div class="row">'+b('ready','Bereit · Duell starten','primary')+b('tiltToggle','✥ Ausweichen: Steuerkreuz','ghost')+b('leave','Verlassen','ghost')+'</div></section></section>';
+ on('ready',()=>{dispatch({type:'ready'});beep()});on('leave',leavePrompt);bindTiltControls();updateBriefing();
 }
 function updateBriefing(){const p=current.players[seat],o=current.players[1-seat];$('myReady').textContent=p.ready?'✓ Bereit':'Wartet';$('otherReady').textContent=o.ready?'✓ Bereit':'Wartet';$('ready').disabled=p.ready;$('ready').textContent=p.ready?'Warte auf Gegner …':'Bereit · Duell starten'}
 function renderCountdown(){app.innerHTML='<section class="page narrow">'+header('Start')+'<div class="countdown"><h2>Mach dich bereit!</h2><div id="count" class="count">3</div><p>Beide spielen gleichzeitig.</p>'+b('leave','Verlassen','ghost')+'</div></section>';on('leave',leavePrompt)}
@@ -133,10 +194,10 @@ function renderFight(){
  '<div class="arena-wrap"><div class="arena"><svg id="field" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" aria-label="Duell-Spielfeld"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#273b56"/><stop offset="1" stop-color="#0d2032"/></linearGradient><radialGradient id="glow"><stop stop-color="#83c0e0" stop-opacity=".18"/><stop offset="1" stop-color="#172943" stop-opacity="0"/></radialGradient><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#92b9d1" stroke-opacity=".13" stroke-width="1"/></pattern><radialGradient id="cottonFill"><stop stop-color="#fff"/><stop offset="1" stop-color="#c5e1ef"/></radialGradient></defs>'+
  '<rect width="1000" height="600" fill="url(#sky)"/><rect width="1000" height="600" fill="url(#grid)"/><ellipse cx="500" cy="300" rx="510" ry="320" fill="url(#glow)"/><rect x="18" y="18" width="964" height="564" rx="20" fill="none" stroke="#6b93a5" stroke-opacity=".35" stroke-width="2"/><circle cx="500" cy="300" r="115" fill="none" stroke="#8eb2cb" stroke-opacity=".15" stroke-width="2"/><path d="M500 20V580M20 300H980" stroke="#8eb2cb" stroke-opacity=".14" stroke-dasharray="14 14"/>'+
  fighter(me,true)+fighter(other,false)+'<g id="shotsLayer"></g><g id="effectsLayer"></g><g id="crosshair" stroke="#ffe081" stroke-width="4" fill="none"><circle r="23"/><path d="M-39 0H-15M15 0H39M0 -39V-15M0 15V39" stroke-linecap="round"/><circle r="3" fill="#ffe081" stroke="none"/></g></svg><div id="hitToast" class="hit-toast" hidden></div></div><div class="arena-legend"><span>◌ Du (transparent)</span><span>⊕ Zielkreuz</span><span>◎ Gegner</span></div></div>'+
- '<aside class="control-rail action-rail"><button id="throw" class="throw-btn"><span class="cotton-icon">⚪</span><strong>WERFEN</strong><small>∞ · 5 LP</small></button><span class="control-title">AUSWEICHEN</span><div id="movePad" class="dpad" role="application" aria-label="Steuerkreuz zum Ausweichen"><div class="direction up" data-dir="up">▲</div><div class="direction left" data-dir="left">◀</div><div class="dpad-center">✦</div><div class="direction right" data-dir="right">▶</div><div class="direction down" data-dir="down">▼</div></div></aside></div><div class="orientation-hint">Für optimale Steuerung Handy quer halten.</div></section>';
+ '<aside class="control-rail action-rail"><button id="throw" class="throw-btn"><span class="cotton-icon">⚪</span><strong>WERFEN</strong><small>∞ · 5 LP</small></button><span class="control-title">AUSWEICHEN</span><button id="tiltToggle" class="tilt-switch">📱 Neigung</button><div id="movePad" class="dpad" role="application" aria-label="Steuerkreuz zum Ausweichen"><div class="direction up" data-dir="up">▲</div><div class="direction left" data-dir="left">◀</div><div class="dpad-center">✦</div><div class="direction right" data-dir="right">▶</div><div class="direction down" data-dir="down">▼</div></div><div id="tiltPanel" class="tilt-panel" hidden><div class="tilt-meter" aria-hidden="true"><div class="tilt-mark"></div><div id="tiltDot" class="tilt-dot"></div></div><small id="tiltStatus">Halte das Handy ruhig …</small><button id="tiltCalibrate" class="tilt-calibrate">Neu kalibrieren</button></div></aside></div><div class="orientation-hint">Für optimale Steuerung Handy quer halten.</div></section>';
  on('leave',leavePrompt);
  scene={shots:new Map(),effects:new Map(),lastTime:current.time};
- bindPad($('aimPad'),false);bindPad($('movePad'),true);
+ bindPad($('aimPad'),false);bindPad($('movePad'),true);bindTiltControls();
  $('throw').addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();fire()});
  $('throw').addEventListener('click',e=>{if(e.detail===0)fire()});
  updateFight();drawScene(performance.now());
@@ -159,12 +220,14 @@ function bindPad(el,dpad){
 }
 function inputFromKeys(left,right,up,down){return vector(Number(keys.has(right))-Number(keys.has(left)),Number(keys.has(down))-Number(keys.has(up)))}
 const aimInput=()=>{const v=inputFromKeys('a','d','w','s');return v.x||v.y?v:touchAim};
-const moveInput=()=>{const v=inputFromKeys('ArrowLeft','ArrowRight','ArrowUp','ArrowDown');return v.x||v.y?v:touchMove};
+const moveInput=now=>{const v=inputFromKeys('ArrowLeft','ArrowRight','ArrowUp','ArrowDown');return v.x||v.y?v:tilt.enabled?tilt.read(now):touchMove};
 function fire(){if(current?.phase!=='battle'||!connected||current.paused||$('leaveOverlay')||$('disconnectOverlay'))return false;if(dispatch({type:'throw',x:aim.x,y:aim.y})){beep('throw');buzz(14);const t=$('throw');if(t){t.classList.remove('fired');void t.offsetWidth;t.classList.add('fired')}return true}return false}
 window.addEventListener('keydown',e=>{if(current?.phase!=='battle')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(['a','d','w','s','ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k)){e.preventDefault();if(k===' '){if(!e.repeat)fire()}else keys.add(k)}});
 window.addEventListener('keyup',e=>{keys.delete(e.key.length===1?e.key.toLowerCase():e.key)});
 window.addEventListener('blur',()=>clearInputs());
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')clearInputs();else if(current&&current.phase!=='ended')requestWake()});
+window.addEventListener('focus',()=>{if(tilt.enabled)calibrateTiltSilently()});
+function calibrateTiltSilently(){tilt.recenter(performance.now());updateTiltUI()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')clearInputs();else{if(tilt.enabled)calibrateTiltSilently();if(current&&current.phase!=='ended')requestWake()}});
 function updateFight(){
  if(!scene)return;const p=current.players[seat],o=current.players[1-seat];
  $('myLP').textContent=p.lp+' LP';$('enemyLP').textContent=o.lp+' LP';$('myBar').style.width=p.lp+'%';$('enemyBar').style.width=o.lp+'%';$('throw').disabled=!connected||current.paused;
@@ -202,7 +265,7 @@ function loop(now){
  const dt=previous?Math.min(.1,(now-previous)/1000):0;previous=now;
  if(current?.phase==='battle'&&connected&&!current.paused&&!$('leaveOverlay')&&!$('disconnectOverlay')){
   aim=moveAim(aim,aimInput(),dt);
-  const m=moveInput();
+  const m=moveInput(now);
   if(Math.abs(m.x-lastMove.x)>.001||Math.abs(m.y-lastMove.y)>.001||now-lastMoveAt>130){dispatch({type:'move',x:m.x,y:m.y});lastMove=m;lastMoveAt=now}
  }
  if(state&&(role==='host'||role==='bot')){
@@ -211,7 +274,7 @@ function loop(now){
  }
  if(net&&Date.now()-lastPing>1200){lastPing=Date.now();net.send({type:'ping'})}
  if(net&&connected&&Date.now()-lastMessage>5000&&current&&current.phase!=='ended')networkClose();
- if(scene)drawScene(now);requestAnimationFrame(loop);
+ if(scene){drawScene(now);if(tilt.enabled)updateTiltUI(now)}requestAnimationFrame(loop);
 }
 home();requestAnimationFrame(loop);
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
