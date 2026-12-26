@@ -1,8 +1,20 @@
-# Crazy Aim Duell · Version 0.2.1
+# Crazy Aim Duell · Version 0.3.0
 
 Eigenständiges, frontales Echtzeit-Duell mit den eigenen Figuren aus Number Rush. Dieses Projekt ist **nicht** das bisherige Crazy Throw Duell. Das alte Wurfspiel (V0.7.0) wird dadurch nicht verändert.
 
-## Spielen
+## Neuer Singleplayer: Zieljagd (V0.3)
+
+Im Hauptmenü **Singleplayer · Zieljagd** wählen. Dieser Modus ist vollständig lokal und unabhängig von Bot-Duell und Multiplayer.
+
+- Auf dem Feld ist keine eigene Figur sichtbar; es gibt kein Ausweichen, keine LP, keinen Bot.
+- Links mit dem Joystick zielen, rechts Wattebäusche werfen. Am Desktop: WASD oder Pfeiltasten zum Zielen, Leertaste zum Werfen. Kein automatisches Dauerfeuer, keine Kosten oder Nachladezeit.
+- Verschiedene bekannte Number-Rush-Figuren erscheinen zufällig: stationäre Ziele (10 Punkte), herunterfallende Ziele (15 Punkte), seitlich schnell laufende Ziele (20 Punkte). Der farbige Kreis um jede Figur ist ihre Trefferfläche.
+- Die Wattebäusche fliegen 0,34 Sekunden zum Zielpunkt. Treffer werden bei Ankunft geprüft; ein Treffer entfernt genau eine Figur. Fehlschüsse und entkommene Figuren kosten keine Punkte.
+- 3 Sekunden Countdown, anschließend 60 Sekunden pro Level. Das Levelziel ist 100, 150, 200, ... bis 550 Punkte in Level 10. Das gesamte Zeitfenster steht für weitere Punkte zur Verfügung, auch wenn das Mindestziel schon erreicht wurde.
+- Nach Ablauf: bei erfülltem Ziel nächstes Level mit frischen 60 Sekunden; bei nicht erfülltem Ziel endet der Durchlauf. Nach Level 10 ist die Zieljagd gewonnen. Die Levelpunkte starten bei null, die Gesamtpunkte werden über die Level addiert. Schnellere, kleinere und mehr Ziele steigern den Schwierigkeitsgrad.
+- Levelergebnis, Gesamtpunkte, Trefferquote und persönliche Bestleistung werden angezeigt. Der Rekord bleibt lokal auf dem Gerät gespeichert; keine Online-Rangliste. Bei Pause oder Wechsel zu einer anderen App steht die Zeit still.
+
+## Duell spielen
 
 - Handy im Querformat halten. Die gegnerische Figur ist deutlich sichtbar. Die eigene Figur wird transparent dargestellt und ist mit „DU“ beschriftet.
 - Linker Joystick: Zielkreuz frei über das Spielfeld bewegen. Je weiter der Joystick bewegt wird, desto schneller bewegt sich das Zielkreuz. Beim Loslassen bleibt das Zielkreuz an seiner Position.
@@ -19,24 +31,24 @@ Am Desktop: **WASD** zum Zielen, **Pfeiltasten** zum Ausweichen, **Leertaste** z
 ## Update auf GitHub Pages
 
 1. ZIP entpacken.
-2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; auch die neue Datei tilt.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
+2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; auch die neuen Dateien solo.js und solo-ui.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
 3. Auf die erfolgreiche Bereitstellung durch GitHub Pages warten.
-4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.2.1 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA fordert Querformat an; Betriebssystem und Browser entscheiden letztlich über die Ausrichtung.
+4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.3.0 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA erzwingt beim Start keine Ausrichtung. Für das Duell das Handy von Hand ins Querformat drehen (automatisches Drehen ggf. einschalten).
 
 Nicht in das bestehende Repository crazy-throw-duell hochladen!
 
-### Wichtiger Installations-Fix V0.2.1 (Chrome / Android)
+### Kompatibilitätsupdate V0.2.2 (Chrome / Android)
 
-Die bisherige Manifest-ID "./" wird relativ zum Domain-Ursprung aufgelöst. Dadurch konnten mehrere eigene GitHub-Pages-Spiele dieselbe App-ID haben. V0.2.1 nutzt die eindeutige ID "/Crazy-Aim-Duell/" und die explizite Startdatei index.html. Das Spiel hat nun eine sichtbare Ladeanzeige mit Fehlerhinweis und Neu-laden-Button. Der Service Worker lädt die App vollständig und berücksichtigt ausschließlich seinen eigenen Projektpfad.
+Bei einem Android-Gerät war V0.2.1 korrekt als WebAPK registriert, startete aber nicht über das installierte Symbol. Die direkte Browser-Nutzung und andere WebAPKs funktionierten. Bei den funktionierenden Apps war im Unterschied zu Crazy Aim keine native Ausrichtung im Manifest festgelegt. V0.2.2 entfernt daher die erzwungene Ausrichtung beim Start, verwendet wie die funktionierenden Apps die Projekt-URL als Startadresse (./) und verzichtet auf den Versionsparameter am Manifest-Link. Die eindeutige App-ID /Crazy-Aim-Duell/ und der eigene Cache-Namensraum bleiben erhalten. Die Startanzeige und der Neu-laden-Button aus V0.2.1 bleiben ebenfalls verfügbar. Die Startkonfiguration bleibt in V0.3.0 unverändert; Bot-Duell, Multiplayer und deren Neigungssteuerung bleiben erhalten.
 
 Nach dem Upload:
-- Die defekte alte Crazy-Aim-Verknüpfung bzw. App entfernen (nicht Chrome oder die anderen Spiele deinstallieren).
-- Den Spiel-Weblink in Chrome öffnen und aktualisieren, bis V0.2.1 angezeigt wird.
-- Im Chrome-Menü App installieren / Zum Startbildschirm hinzufügen wählen und die neue Installation abschließen.
-- Das neue Symbol öffnen. Bei Problemen zunächst den Weblink direkt in Chrome nutzen; bitte nicht pauschal sämtliche Website-Daten der gemeinsamen GitHub-Domain löschen, da andere Spiele betroffen sein können.
+- Nur die defekte Crazy-Aim-App deinstallieren, nicht Chrome, andere Spiele oder die funktionierende Verknüpfung.
+- https://uwe77xxx.github.io/Crazy-Aim-Duell/ in Chrome öffnen und aktualisieren, bis V0.3.0 angezeigt wird.
+- Im Chrome-Menü App installieren wählen; nach der Installation zuerst aufrecht gehalten öffnen, dann zum Spielen quer drehen. Automatische Bildschirmdrehung bei Bedarf aktivieren.
+- Bei weiterhin ausbleibendem Start in Chrome chrome://webapks öffnen. Für Crazy Aim sollen Start URL und Scope auf /Crazy-Aim-Duell/ enden, die Manifest URL soll keinen Versionsparameter haben und Orientation soll leer sein.
+- Die funktionierende Verknüpfung kann weiter verwendet werden. Bitte nicht pauschal sämtliche Website-Daten der gemeinsamen GitHub-Domain löschen, da andere Spiele betroffen sein können.
 
-Die Manifest-ID-Kollision ist ein konkreter Konfigurationsfehler und eine plausible Ursache für die Startprobleme. Ob sie tatsächlich den jeweiligen Android-Launcherfehler verursacht hat, muss auf dem Gerät geprüft werden. Der neue Worker und Startpfad wurden automatisiert geprüft; ein realer Android-WebAPK-Start konnte nicht nachgestellt werden.
-
+Die Ursache des Android-Startfehlers ist noch nicht sicher nachgewiesen; die neue Konfiguration wurde automatisiert geprüft. Eine echte Android-WebAPK-Installation und ihr Start auf dem betroffenen Gerät sind noch zu testen.
 
 ## Zwei Handys
 
@@ -50,11 +62,13 @@ Host berechnet die Spielzustände verbindlich. Aktionen beider Spieler werden sy
 
 - engine.js: host-seitige Bewegung, Flugzeit, Treffer, LP, gleichzeitige Würfe und Bot-Logik.
 - app.js: deutsche Oberfläche, Avatarwahl, Joystick und Steuerkreuz mit unabhängigen Pointer-IDs, Animation, lokale Eingabe und Netzwerk-Synchronisierung.
+- solo.js: unabhängige Zieljagd-Simulation mit Leveln, Zielen, Flugzeit und Punktezählung.
+- solo-ui.js: Zieljagd-Anleitung, Countdown, Spielfeld, Joystick, Pause, Ergebnisse und lokaler Rekord.
 - tilt.js: Sensordaten in Bildschirmachsen, Neutralreferenz, Geschwindigkeitskennlinie, Totzone, Glättung und sicherer Stopp bei Sensorausfall.
 - net.js: bereits im Vorgänger verwendeter WebRTC-Transport, mit eigenem Namensraum und Kopplungscode-Format für dieses Spiel.
 - avatars.js: die 15 eigenen Figuren aus dem Number-Rush-Vorprojekt.
 - PWA: manifest.webmanifest, sw.js, eigene App-Icons, offline-fähige lokale Dateien.
-- tests/engine.test.js, tests/tilt.test.js und tests/pwa.test.js: automatisierte Node-Tests ohne zusätzliche Pakete.
+- tests/: automatisierte Node-Tests ohne zusätzliche Pakete (Duell, Neigung, PWA, Zieljagd-Simulation und Zieljagd-Controller mit vereinfachter DOM-Testumgebung).
 
 Lokal: python3 -m http.server 8080 ausführen. http://localhost:8080 öffnen. Die Dateien nicht direkt als file:// laden, da ES-Module und Service Worker einen Webserver benötigen.
 
@@ -62,4 +76,4 @@ Regeltests: npm test. Keine Installation zusätzlicher npm-Abhängigkeiten notwe
 
 ## Grenzen der Testversion
 
-Trefferradius, Geschwindigkeit, Flugzeit und Bot-Verhalten sind erste Balancewerte. Der Host hat die volle Kontrolle über die Simulation; kein kryptografischer Manipulationsschutz. Ein Sicherheitslimit von 256 gleichzeitig fliegenden Bällen pro Spieler schützt nur vor automatisiertem Nachrichten-Flooding und ist kein Nachladetimer. Der Browser-Test war in der Arbeitsumgebung wegen fehlendem Zugriff auf den lokalen Webserver nicht möglich; die Spiel-Logik wurde automatisiert geprüft. Die Neigungssteuerung wurde mit simulierten Sensordaten für beide Querformatrichtungen und die Spielintegration geprüft. Die tatsächliche Sensorfreigabe, Richtungsempfindung und Bedienung müssen auf echten Android- und iOS-Geräten ausprobiert werden. Wenn der Sensor keine Daten liefert, wird die Bewegung gestoppt; beim ersten Ausbleiben des Signals wird das Steuerkreuz wieder angeboten.
+Trefferradius, Geschwindigkeit, Flugzeit und Bot-Verhalten sind erste Balancewerte. Der Host hat die volle Kontrolle über die Simulation; kein kryptografischer Manipulationsschutz. Ein Sicherheitslimit von 256 gleichzeitig fliegenden Bällen pro Spieler schützt nur vor automatisiertem Nachrichten-Flooding und ist kein Nachladetimer. Die Spiel-Logik und der Zieljagd-Controller wurden automatisiert geprüft. Ein echter Browser- und Mobilgerätetest war in der Arbeitsumgebung nicht möglich, da das Chromium-Programm fehlt. Die Levelbalance und das konkrete Layout müssen auf echten Geräten ausprobiert werden. Die Neigungssteuerung wurde mit simulierten Sensordaten für beide Querformatrichtungen und die Spielintegration geprüft. Die tatsächliche Sensorfreigabe, Richtungsempfindung und Bedienung müssen auf echten Android- und iOS-Geräten ausprobiert werden. Wenn der Sensor keine Daten liefert, wird die Bewegung gestoppt; beim ersten Ausbleiben des Signals wird das Steuerkreuz wieder angeboten.

@@ -2,6 +2,7 @@ import {VERSION,W,H,HP,DAMAGE,FLIGHT,MOVE_SPEED,RX,RY,clamp,limitPosition,moveAi
 import {avatarNames,avatarArt} from './avatars.js';
 import {OnlineLink,LocalLink} from './net.js';
 import {TiltInput} from './tilt.js';
+import {createSoloController} from './solo-ui.js';
 const app=document.querySelector('#app'),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
@@ -83,7 +84,7 @@ window.addEventListener('orientationchange',rotationChanged);
 window.screen?.orientation?.addEventListener?.('change',rotationChanged);
 function bindTiltControls(){on('tiltToggle',toggleTilt);on('tiltCalibrate',calibrateTilt);updateTiltUI()}
 function clearInputs(send=true){if(tilt.enabled)tilt.recenter(performance.now());touchAim={x:0,y:0};touchMove={x:0,y:0};keys.clear();lastMove={x:0,y:0};lastMoveAt=0;if(send&&current?.phase==='battle'&&connected)dispatch({type:'move',x:0,y:0});if(scene){$('aimKnob')?.style.setProperty('transform','translate(-50%,-50%)');document.querySelectorAll('.direction.active').forEach(el=>el.classList.remove('active'))}}
-function reset(){clearInputs(false);closeNet();state=null;current=null;scene=null;role=null;mode='';seat=0;phaseKey='';lastEvent=0;releaseWake();$('disconnectOverlay')?.remove();$('leaveOverlay')?.remove()}
+function reset(){solo.stop();clearInputs(false);closeNet();state=null;current=null;scene=null;role=null;mode='';seat=0;phaseKey='';lastEvent=0;releaseWake();$('disconnectOverlay')?.remove();$('leaveOverlay')?.remove()}
 function drawAvatars(){
  $('avatars').innerHTML=avatarNames.map((name,i)=>'<button class="avatar '+(profile.avatar===i?'active':'')+'" data-index="'+i+'" aria-pressed="'+(profile.avatar===i)+'">'+avatarArt(i,50)+'<small>'+esc(name)+'</small></button>').join('');
  $('avatars').querySelectorAll('button').forEach(el=>el.onclick=()=>{saveProfile();profile.avatar=Number(el.dataset.index);store('cad-profile',profile);drawAvatars();$('heroMe').innerHTML=avatarArt(profile.avatar,140);beep()});
@@ -92,10 +93,10 @@ function home(){
  reset();app.innerHTML='<section class="page">'+header()+
  '<div class="hero"><div><div class="eyebrow">FRONTAL-DUELL</div><h1>Crazy Aim<span>Duell</span></h1><p>Zielkreuz. Wattebausch. Ausweichen.</p></div><div class="hero-scene"><div id="heroMe">'+avatarArt(profile.avatar,140)+'</div><div class="hero-reticle">⊕</div><div>'+avatarArt((profile.avatar+8)%15,140)+'</div></div></div>'+
  '<div class="home-grid"><section class="panel"><div class="row heading"><h2>Deine Figur</h2><small>Number Rush</small></div><label for="name" class="sr-only">Dein Spielername</label><input id="name" value="'+esc(profile.name||'Spieler')+'" maxlength="20" placeholder="Spielername"><div id="avatars" class="avatars"></div></section>'+
- '<section class="panel actions"><h2>Duell starten</h2><button class="primary mode-btn" id="multi"><span>📱</span><div>2 Handys<small>Mitspieler im WLAN / online</small></div></button><button class="mode-btn" id="bot"><span>🤖</span><div>Training gegen Bot<small>Zielen und ausweichen üben</small></div></button>'+b('help','Spielregeln','ghost')+'</section></div>'+
+ '<section class="panel actions"><h2>Spielmodus</h2><button class="primary mode-btn" id="multi"><span>📱</span><div>2 Handys<small>Mitspieler im WLAN / online</small></div></button><button class="mode-btn" id="bot"><span>🤖</span><div>Training gegen Bot<small>Zielen und ausweichen üben</small></div></button><button class="mode-btn solo-menu-btn" id="solo"><span>🎯</span><div>Singleplayer · Zieljagd<small>Level, Zeit &amp; Highscore</small></div></button>'+b('help','Duellregeln','ghost')+'</section></div>'+
  '<footer>'+b('sound',sound?'🔊 Ton an':'🔇 Ton aus','ghost')+b('haptics',haptics?'📳 Vibration an':'📴 Vibration aus','ghost')+b('tiltToggle','✥ Ausweichen: Steuerkreuz','ghost')+b('install','App installieren','ghost')+'</footer></section>';
  drawAvatars();bindTiltControls();$('name').onchange=saveProfile;
- on('multi',()=>{saveProfile();beep();lobby()});on('bot',()=>{saveProfile();beep();startBot()});on('help',help);
+ on('multi',()=>{saveProfile();beep();lobby()});on('bot',()=>{saveProfile();beep();startBot()});on('solo',()=>{saveProfile();beep();reset();solo.show()});on('help',help);
  on('sound',()=>{sound=!sound;store('cad-sound',sound);$('sound').textContent=sound?'🔊 Ton an':'🔇 Ton aus';beep()});
  on('haptics',()=>{haptics=!haptics;store('cad-haptics',haptics);$('haptics').textContent=haptics?'📳 Vibration an':'📴 Vibration aus';buzz(35)});
  on('install',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else tell('Android: Browser-Menü → App installieren. iPhone: Teilen → Zum Home-Bildschirm.')});
@@ -276,5 +277,6 @@ function loop(now){
  if(net&&connected&&Date.now()-lastMessage>5000&&current&&current.phase!=='ended')networkClose();
  if(scene){drawScene(now);if(tilt.enabled)updateTiltUI(now)}requestAnimationFrame(loop);
 }
+const solo=createSoloController({app,onHome:home,beep,buzz,wake:requestWake,releaseWake,read,store});
 home();requestAnimationFrame(loop);
 

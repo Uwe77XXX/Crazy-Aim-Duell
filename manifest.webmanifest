@@ -3,10 +3,9 @@
   "name": "Crazy Aim Duell",
   "short_name": "Crazy Aim",
   "description": "Das Echtzeit-Wattebauschduell",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
   "background_color": "#111a2b",
   "theme_color": "#111a2b",
   "icons": [

@@ -31,3 +31,56 @@
 .startup img{border-radius:16px;box-shadow:0 6px 24px #0005}
 .startup p{max-width:380px;color:#a8bed0}
 .startup small{color:#8da6b6}
+
+/* Target hunt shares the existing visual language but uses every inch of the arena. */
+.solo-menu-btn{border-color:#85b7b3;background:linear-gradient(125deg,#294b55,#25374b);color:#e6fffa}
+.solo-intro-hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.solo-intro-hero h1{color:var(--gold);font-size:clamp(1.7rem,5vw,2.4rem);margin-bottom:5px}
+.solo-preview{display:flex;align-items:center;flex:none;gap:3px}
+.solo-preview svg{width:clamp(44px,9vw,78px);height:auto;max-height:85px}
+.solo-preview span{color:var(--gold);font-size:2rem;font-weight:900}
+.solo-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+.solo-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:8px 4px;background:#102237;border:1px solid #3a5067;border-radius:10px;min-width:0}
+.solo-stat strong{font-size:clamp(1.05rem,3vw,1.55rem);color:var(--cyan);font-variant-numeric:tabular-nums}
+.solo-stat small{font-size:.7rem}.solo-type-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 15px;color:var(--muted);font-size:.78rem}
+.solo-type-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.solo-type-legend i{width:9px;height:9px;border-radius:50%;background:var(--target-color);flex:none}.solo-type-legend b{color:var(--target-color)}
+.solo-hud{display:grid;grid-template-columns:auto minmax(90px,1fr) auto auto auto;gap:clamp(7px,2vw,20px);align-items:center;flex:none;padding:2px 3px}
+.solo-level,.solo-time,.solo-total{display:flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap}
+.solo-hud small,.solo-goal span{font-size:clamp(.53rem,1.3vw,.72rem);color:var(--muted);font-weight:850;letter-spacing:.06em}
+.solo-hud strong{font-size:clamp(.98rem,2.7vw,1.5rem);color:var(--gold);font-variant-numeric:tabular-nums}
+.solo-level strong span{color:var(--muted);font-size:.62em}.solo-total strong{color:var(--cyan)}
+.solo-goal{display:flex;flex-direction:column;gap:4px;min-width:0}.solo-goal>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.solo-goal strong{color:var(--text);font-size:clamp(.78rem,2vw,1.2rem);white-space:nowrap}
+.solo-goal strong.goal-met{color:var(--cyan)}.solo-progress i{background:linear-gradient(90deg,#dba555,#ffe19a)}
+.solo-progress.goal-met i{background:linear-gradient(90deg,#28a7ac,#85f3dd)}
+.solo-time strong.urgent{color:var(--red)}.solo-pause{font-size:1.1rem;min-height:32px}
+.solo-layout{grid-template-columns:clamp(76px,13.5vw,172px) minmax(0,1fr) clamp(90px,15vw,184px)}
+.solo-layout .arena-wrap{gap:0}.solo-arena{width:min(100%,calc(100cqh * 1.666667));max-height:100%;border-color:#7698ab}
+.solo-layout .solo-action{justify-content:center;gap:10px}.solo-throw{min-height:90px;max-width:160px;width:100%;aspect-ratio:1.15}
+.solo-throw small{white-space:nowrap;font-size:clamp(.49rem,1.15vw,.66rem)}
+.solo-type-legend.compact{flex-direction:column;align-items:flex-start;gap:5px;font-size:clamp(.52rem,1.2vw,.72rem)}
+.solo-count-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:#111e30c9;pointer-events:none;color:var(--gold);font-weight:900}
+.solo-count-overlay strong{font-size:clamp(3.4rem,12vh,6rem);line-height:1.05}
+.solo-count-overlay span{font-size:1.1rem}.solo-count-overlay small{color:#dce7ed}
+.solo-result-icon{font-size:2.7rem;line-height:1.1;color:var(--gold)}
+.solo-result-actions{flex-wrap:wrap;justify-content:center}.solo-result .solo-summary{max-width:580px}
+@media (max-height:500px) and (orientation:landscape){
+ .solo-intro{gap:8px}.solo-summary{gap:5px}.solo-stat{padding:5px 3px;gap:1px}.solo-stat strong{font-size:1.15rem}
+ .solo-intro-hero h1{font-size:1.6rem}.solo-preview svg{max-height:48px}.solo-rules{gap:5px}
+ .solo-hud{padding:0 2px}.solo-layout .solo-action{gap:8px}.solo-throw{min-height:72px;max-width:120px}.solo-result-icon{font-size:1.8rem}
+ .solo-game .solo-arena{max-height:100%;width:min(100%,calc(100cqh * 1.666667))}
+ .home-grid .actions .mode-btn{min-height:38px}.home-grid .actions{gap:5px}
+}
+@media (max-width:600px) and (orientation:portrait){
+ .solo-hud{gap:7px}.solo-hud small,.solo-goal span{font-size:.53rem}.solo-hud strong{font-size:1rem}
+ .solo-goal>div:first-child{flex-wrap:wrap;gap:0 4px}.solo-goal strong{font-size:.82rem}
+ .solo-layout{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto}
+ .solo-layout .aim-rail,.solo-layout .action-rail{min-height:178px}.solo-layout .solo-action{gap:7px}
+ .solo-throw{max-width:130px;min-height:60px;aspect-ratio:auto}
+ .solo-type-legend.compact{font-size:.66rem;flex-direction:row;flex-wrap:wrap;justify-content:center}
+ .solo-intro-hero{align-items:flex-start}.solo-preview{max-width:36%}.solo-preview svg{width:37px}.solo-preview span{font-size:1.3rem}
+}
+@media (max-height:300px) and (orientation:landscape){
+ .solo-throw{min-height:52px;max-width:95px}.solo-layout .solo-action{gap:4px}
+ .solo-type-legend.compact{gap:2px}.solo-hud{gap:6px}.solo-pause{min-height:25px;padding:4px 8px}
+}
