@@ -1,19 +1,24 @@
-# Crazy Aim Duell · Version 0.3.1
+# Crazy Aim Duell · Version 0.4.0
 
 Eigenständiges, frontales Echtzeit-Duell mit den eigenen Figuren aus Number Rush. Dieses Projekt ist **nicht** das bisherige Crazy Throw Duell. Das alte Wurfspiel (V0.7.0) wird dadurch nicht verändert.
 
-## Singleplayer: Zieljagd (V0.3.1)
+## Singleplayer: Zieljagd (V0.4.0)
 
 Im Hauptmenü **Singleplayer · Zieljagd** wählen. Dieser Modus ist vollständig lokal und unabhängig von Bot-Duell und Multiplayer.
 
 - Auf dem Feld ist keine eigene Figur sichtbar; es gibt kein Ausweichen, keine LP, keinen Bot.
 - Die Spielfläche nutzt jetzt die volle Bildschirmbreite. Joystick links unten und Wurfknopf rechts unten liegen halbtransparent auf dem Spielfeld. Die Spielfeldkoordinaten passen sich beim Drehen des Geräts an, ohne die Figuren oder kreisförmigen Trefferflächen zu verzerren. Es gibt keine seitlichen Bedienfelder.
-- Links mit dem Joystick zielen, rechts Wattebäusche werfen. Am Desktop: WASD oder Pfeiltasten zum Zielen, Leertaste zum Werfen. Kein automatisches Dauerfeuer, keine Kosten oder Nachladezeit.
+- Links mit dem Joystick zielen, rechts Wattebäusche werfen. Am Desktop: WASD oder Pfeiltasten zum Zielen, Leertaste zum Werfen. Kein automatisches Dauerfeuer. Wattebäusche bleiben kostenlos, jedoch passen nur zehn in das Magazin; nach dem zehnten Wurf lädt es drei Sekunden automatisch nach. Jeder Level beginnt mit vollem Magazin. Pausen halten auch das Nachladen an. Rechts unter dem Wurfknopf zwischen Watte und Turbo umschalten; am Desktop auch Taste 1/2.
 - Verschiedene bekannte Number-Rush-Figuren erscheinen zufällig: stationäre Ziele (10 Punkte, ein Treffer), herunterfallende Ziele (20 Punkte, zwei Treffer), seitlich schnell laufende Ziele (30 Punkte, drei Treffer). Der farbige Kreis um jede Figur ist ihre Trefferfläche. Angezeigt werden ausschließlich die verbliebenen Punkte, also z. B. 30 → 20 → 10 → verschwunden.
-- Die Wattebäusche fliegen 0,34 Sekunden zum Zielpunkt. Treffer werden bei Ankunft geprüft. Jeder positive Treffer bringt 10 Punkte, auch wenn die Figur danach noch nicht vollständig getroffen wurde. Eine normale Figur verschwindet, sobald ihre Restpunkte null sind. Fehlschüsse und entkommene Figuren kosten keine Punkte.
-- Rote, gestrichelt umrandete Ziele mit −10 sind Minuspunkte-Ziele. Nach den drei ersten positiven Zielen können sie zufällig erscheinen (ca. 12–20 % der Zielart-Auswahl, abhängig vom Level, höchstens eines gleichzeitig). Wer eines trifft, verliert 10 Level- und Gesamtpunkte, auch unter null. Das rote Ziel verschwindet beim ersten Treffer; ignoriert man es, läuft es ohne Abzug ab. Minuspunkte können ein bereits erreichtes Levelziel wieder unterschreiten.
+- Die Wattebäusche fliegen 0,34 Sekunden zum Zielpunkt. Treffer werden bei Ankunft geprüft. Ein normaler positiver Treffer bringt bis zu 10 Punkte, ein goldener Turbo-Bausch bis zu 20. Es werden nur die tatsächlich verbliebenen Zielpunkte gutgeschrieben, auch bei Teiltreffern. Eine normale Figur verschwindet, sobald ihre Restpunkte null sind. Fehlschüsse und entkommene Figuren kosten keine Punkte.
+- Rote, gestrichelt umrandete Ziele mit −20 sind Minuspunkte-Ziele. Nach den drei ersten positiven Zielen können sie häufiger zufällig erscheinen (20–30 % der Zielart-Auswahl, wenn noch Platz für rote Ziele ist). In Level 1 bis 4 ist maximal eines gleichzeitig, ab Level 5 maximal zwei sichtbar. Wer eines trifft, verliert 20 Level- und Gesamtpunkte, auch unter null. Die Strafe ist unabhängig von der verwendeten Waffe. Das rote Ziel verschwindet beim ersten Treffer; ignoriert man es, läuft es ohne Abzug ab. Minuspunkte können ein bereits erreichtes Levelziel wieder unterschreiten.
 - 3 Sekunden Countdown, anschließend 60 Sekunden pro Level. Das Levelziel ist 100, 150, 200, ... bis 550 Punkte in Level 10. Das gesamte Zeitfenster steht für weitere Punkte zur Verfügung, auch wenn das Mindestziel schon erreicht wurde.
 - Nach Ablauf: bei erfülltem Ziel nächstes Level mit frischen 60 Sekunden; bei nicht erfülltem Ziel endet der Durchlauf. Nach Level 10 ist die Zieljagd gewonnen. Die Levelpunkte starten bei null, die Gesamtpunkte werden über die Level addiert. Schnellere, kleinere und mehr Ziele steigern den Schwierigkeitsgrad.
+- Zwischen bestandenen Leveln gibt es einen Shop ohne Zeitlimit. Je 10 erspielte Netto-Levelpunkte gibt es eine Münze (abgerundet). Die Trefferquote ist die Zahl der positiven Treffer geteilt durch alle tatsächlich abgefeuerten Schüsse. Rote Ziele und Fehlschüsse zählen nicht als positive Treffer. Die Prozentzahl wird auf ganze Prozent gerundet. Bei mindestens 60 % Genauigkeit kommen 2 Bonusmünzen, ab 75 % 5 und ab 90 % 10 hinzu. Nur die jeweils höchste Bonusstufe wird vergeben.
+- Ein Turbo-Bausch-Paket mit 5 Schüssen kostet 10 Münzen. Pakete zu 5, 10 und 15 Schüssen lassen sich beliebig mehrfach innerhalb des Guthabens kaufen. Normale Watte bleibt unbegrenzt (mit Magazin/Nachladepause). Turbo-Bäusche sind verbrauchbar; jeder abgefeuerte Turbo-Schuss kostet genau einen aus dem Vorrat, auch bei Fehlschüssen. Turbo kann während der Watte-Nachladepause verwendet werden und hat keine eigene Nachladezeit. Bei leerem Turbo-Vorrat wird auf Watte zurückgeschaltet.
+- Restmünzen und Turbo-Munition bleiben über die Level eines Durchlaufs erhalten. Ein neuer Durchlauf startet bei null Münzen und ohne Turbo. Käufe ziehen niemals Levelpunkte oder Highscore ab. Bei verlorenem Level endet der Durchlauf.
+- Zehn neue Arenen: Garten, Sonnenstrand, Spielplatz, Küche, Wald, Werkstatt, Schneedörfchen, Tropenlagune, Mondstation und Neon-Dachterrasse. Originale generierte Hintergrundbilder sind als WebP im Projekt enthalten und offline verfügbar. Die Figuren bleiben unverzerrt und die halbtransparente Steuerung bleibt auf der Spielfläche.
+- Die eigene instrumentale, verspielte Hintergrundmusik (32 Sekunden) läuft während des Levelspiels als Wiederholung. In der Anleitung und dem Pausenmenü kann sie ein- und ausgeschaltet werden. Beim Pausieren, Verlassen bzw. Ergebnis stoppt sie. Die Musik wurde eigens für die Zieljagd erstellt; die Datei befindet sich lokal unter assets/solo-music.mp3.
 - Levelergebnis, Gesamtpunkte, Trefferquote und persönliche Bestleistung werden angezeigt. Der Rekord (höchste erreichte Gesamtpunktzahl) bleibt lokal auf dem Gerät gespeichert; keine Online-Rangliste. Positive Treffer zählen zur Trefferquote, Minuspunkte-Treffer nicht. Bei Pause oder Wechsel zu einer anderen App steht die Zeit still.
 
 ## Duell spielen
@@ -33,26 +38,26 @@ Am Desktop: **WASD** zum Zielen, **Pfeiltasten** zum Ausweichen, **Leertaste** z
 ## Update auf GitHub Pages
 
 1. ZIP entpacken.
-2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; auch die aktualisierten Dateien solo.js und solo-ui.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
+2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; unbedingt den gesamten Ordner assets mit den zehn neuen Bildern und der Musik sowie solo.js und solo-ui.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
 3. Auf die erfolgreiche Bereitstellung durch GitHub Pages warten.
-4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.3.1 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA erzwingt beim Start keine Ausrichtung. Für das Duell das Handy von Hand ins Querformat drehen (automatisches Drehen ggf. einschalten).
+4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.4.0 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA erzwingt beim Start keine Ausrichtung. Für das Duell das Handy von Hand ins Querformat drehen (automatisches Drehen ggf. einschalten).
 
 Nicht in das bestehende Repository crazy-throw-duell hochladen!
 
 ### Kompatibilitätsupdate V0.2.2 (Chrome / Android)
 
-Bei einem Android-Gerät war V0.2.1 korrekt als WebAPK registriert, startete aber nicht über das installierte Symbol. Die direkte Browser-Nutzung und andere WebAPKs funktionierten. Bei den funktionierenden Apps war im Unterschied zu Crazy Aim keine native Ausrichtung im Manifest festgelegt. V0.2.2 entfernt daher die erzwungene Ausrichtung beim Start, verwendet wie die funktionierenden Apps die Projekt-URL als Startadresse (./) und verzichtet auf den Versionsparameter am Manifest-Link. Die eindeutige App-ID /Crazy-Aim-Duell/ und der eigene Cache-Namensraum bleiben erhalten. Die Startanzeige und der Neu-laden-Button aus V0.2.1 bleiben ebenfalls verfügbar. Die Startkonfiguration bleibt in V0.3.1 unverändert; Bot-Duell, Multiplayer und deren Neigungssteuerung bleiben erhalten.
+Bei einem Android-Gerät war V0.2.1 korrekt als WebAPK registriert, startete aber nicht über das installierte Symbol. Die direkte Browser-Nutzung und andere WebAPKs funktionierten. Bei den funktionierenden Apps war im Unterschied zu Crazy Aim keine native Ausrichtung im Manifest festgelegt. V0.2.2 entfernt daher die erzwungene Ausrichtung beim Start, verwendet wie die funktionierenden Apps die Projekt-URL als Startadresse (./) und verzichtet auf den Versionsparameter am Manifest-Link. Die eindeutige App-ID /Crazy-Aim-Duell/ und der eigene Cache-Namensraum bleiben erhalten. Die Startanzeige und der Neu-laden-Button aus V0.2.1 bleiben ebenfalls verfügbar. Die Startkonfiguration bleibt in V0.4.0 unverändert; Bot-Duell, Multiplayer und deren Neigungssteuerung bleiben erhalten.
 
-Der Start über das installierte Symbol wurde inzwischen vom Nutzer als funktionierend bestätigt. V0.3.1 behält das Manifest unverändert. Eine funktionierende Installation muss nicht deinstalliert werden.
+Der Start über das installierte Symbol wurde inzwischen vom Nutzer als funktionierend bestätigt. V0.4.0 behält das Manifest unverändert. Eine funktionierende Installation muss nicht deinstalliert werden.
 
 Nach dem Upload:
 - Vorhandene funktionierende Installation behalten, App schließen und neu öffnen. Bei Bedarf die Seite in Chrome aktualisieren.
-- https://uwe77xxx.github.io/Crazy-Aim-Duell/ in Chrome öffnen und aktualisieren, bis V0.3.1 angezeigt wird.
+- https://uwe77xxx.github.io/Crazy-Aim-Duell/ in Chrome öffnen und aktualisieren, bis V0.4.0 angezeigt wird.
 - Im Chrome-Menü App installieren wählen; nach der Installation zuerst aufrecht gehalten öffnen, dann zum Spielen quer drehen. Automatische Bildschirmdrehung bei Bedarf aktivieren.
 - Bei weiterhin ausbleibendem Start in Chrome chrome://webapks öffnen. Für Crazy Aim sollen Start URL und Scope auf /Crazy-Aim-Duell/ enden, die Manifest URL soll keinen Versionsparameter haben und Orientation soll leer sein.
 - Die funktionierende Verknüpfung kann weiter verwendet werden. Bitte nicht pauschal sämtliche Website-Daten der gemeinsamen GitHub-Domain löschen, da andere Spiele betroffen sein können.
 
-Die frühere Ursache wurde nicht abschließend nachgewiesen; die funktionierende Manifest-Konfiguration bleibt erhalten. V0.3.1 wurde automatisiert geprüft; das neue Overlay-Layout und der Schwierigkeitsgrad sind auf dem tatsächlichen Gerät zu testen.
+Die frühere Ursache wurde nicht abschließend nachgewiesen; die funktionierende Manifest-Konfiguration bleibt erhalten. V0.4.0 wurde automatisiert geprüft; Musiklautstärke, Shop-Layout und Spielbalance sind auf dem tatsächlichen Gerät zu testen.
 
 ## Zwei Handys
 
@@ -66,8 +71,8 @@ Host berechnet die Spielzustände verbindlich. Aktionen beider Spieler werden sy
 
 - engine.js: host-seitige Bewegung, Flugzeit, Treffer, LP, gleichzeitige Würfe und Bot-Logik.
 - app.js: deutsche Oberfläche, Avatarwahl, Joystick und Steuerkreuz mit unabhängigen Pointer-IDs, Animation, lokale Eingabe und Netzwerk-Synchronisierung.
-- solo.js: unabhängige Zieljagd-Simulation mit Leveln, Zielen, Flugzeit und Punktezählung.
-- solo-ui.js: Zieljagd-Anleitung, Countdown, Spielfeld, Joystick, Pause, Ergebnisse und lokaler Rekord.
+- solo.js: unabhängige Zieljagd-Simulation mit Leveln, Zielen, Flugzeit, Punktezählung, Magazin, Sondermunition und Shopökonomie.
+- solo-ui.js: Zieljagd-Anleitung, Countdown, Spielfeld, Joystick, Pause, Ergebnisse, Shop, Musik und lokaler Rekord.
 - tilt.js: Sensordaten in Bildschirmachsen, Neutralreferenz, Geschwindigkeitskennlinie, Totzone, Glättung und sicherer Stopp bei Sensorausfall.
 - net.js: bereits im Vorgänger verwendeter WebRTC-Transport, mit eigenem Namensraum und Kopplungscode-Format für dieses Spiel.
 - avatars.js: die 15 eigenen Figuren aus dem Number-Rush-Vorprojekt.
@@ -80,4 +85,4 @@ Regeltests: npm test. Keine Installation zusätzlicher npm-Abhängigkeiten notwe
 
 ## Grenzen der Testversion
 
-Trefferradius, Geschwindigkeit, Flugzeit und Bot-Verhalten sind erste Balancewerte. Der Host hat die volle Kontrolle über die Simulation; kein kryptografischer Manipulationsschutz. Ein Sicherheitslimit von 256 gleichzeitig fliegenden Bällen pro Spieler schützt nur vor automatisiertem Nachrichten-Flooding und ist kein Nachladetimer. Die Spiel-Logik und der Zieljagd-Controller wurden automatisiert geprüft. Ein echter Browser- und Mobilgerätetest war in der Arbeitsumgebung nicht möglich, da das Chromium-Programm fehlt. Die Levelbalance und das konkrete Layout müssen auf echten Geräten ausprobiert werden. Die Neigungssteuerung wurde mit simulierten Sensordaten für beide Querformatrichtungen und die Spielintegration geprüft. Die tatsächliche Sensorfreigabe, Richtungsempfindung und Bedienung müssen auf echten Android- und iOS-Geräten ausprobiert werden. Wenn der Sensor keine Daten liefert, wird die Bewegung gestoppt; beim ersten Ausbleiben des Signals wird das Steuerkreuz wieder angeboten.
+Trefferradius, Geschwindigkeit, Flugzeit und Bot-Verhalten sind erste Balancewerte. Der Host hat die volle Kontrolle über die Simulation; kein kryptografischer Manipulationsschutz. Ein Sicherheitslimit von 256 gleichzeitig fliegenden Bällen pro Spieler schützt nur vor automatisiertem Nachrichten-Flooding und ist kein Nachladetimer. Die Spiel-Logik und der Zieljagd-Controller wurden automatisiert geprüft. Ein echter Browser- und Mobilgerätetest war in der Arbeitsumgebung nicht möglich, da das Chromium-Programm fehlt. Die Levelbalance, Musiklautstärke und das konkrete Layout müssen auf echten Geräten ausprobiert werden. Die Neigungssteuerung wurde mit simulierten Sensordaten für beide Querformatrichtungen und die Spielintegration geprüft. Die tatsächliche Sensorfreigabe, Richtungsempfindung und Bedienung müssen auf echten Android- und iOS-Geräten ausprobiert werden. Wenn der Sensor keine Daten liefert, wird die Bewegung gestoppt; beim ersten Ausbleiben des Signals wird das Steuerkreuz wieder angeboten.

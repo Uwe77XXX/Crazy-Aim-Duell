@@ -1,7 +1,7 @@
-const CACHE='crazy-aim-v0.3.1';
+const CACHE='crazy-aim-v0.4.0';
 const BASE=new URL('./',self.location.href);
 const START=new URL('index.html',BASE).href;
-const FILES=['index.html','style.css','app.js','engine.js','solo.js','solo-ui.js','tilt.js','net.js','avatars.js','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'];
+const FILES=['index.html','style.css','app.js','engine.js','solo.js','solo-ui.js','tilt.js','net.js','avatars.js','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/solo-music.mp3',...Array.from({length:10},(_,i)=>'assets/arenas/level-'+String(i+1).padStart(2,'0')+'.webp')];
 const CORE=new Set(FILES.map(f=>new URL(f,BASE).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -26,6 +26,19 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   const key=navigation?START:canonical===BASE.href?START:canonical;
+  // Media elements may ask for byte ranges. Serve them from the complete cached MP3,
+  // so offline playback and looping also work on browsers requiring a 206 response.
+  const range=request.headers?.get?.('range');
+  if(canonical.endsWith('/assets/solo-music.mp3')&&range){
+   const full=await cache.match(key),match=/^bytes=(\d*)-(\d*)$/.exec(range);
+   if(full&&match&&(match[1]||match[2])){
+    const bytes=await full.arrayBuffer(),size=bytes.byteLength;
+    const start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]));
+    const end=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1;
+    if(start>=size||start<0||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+    return new Response(bytes.slice(start,end+1),{status:206,headers:{'Content-Type':'audio/mpeg','Content-Length':String(end-start+1),'Content-Range':'bytes '+start+'-'+end+'/'+size,'Accept-Ranges':'bytes'}});
+   }
+  }
   let response;
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),3500);

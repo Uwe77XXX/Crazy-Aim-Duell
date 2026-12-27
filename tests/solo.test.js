@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newSoloRun,startSoloLevel,tickSolo,soloThrow,levelRules,TARGET_TYPES,SOLO_LEVELS,SOLO_SECONDS,SOLO_FLIGHT,SOLO_HIT_POINTS,soloFieldSize,resizeSoloField,moveSoloAim} from '../solo.js';
+import {newSoloRun,startSoloLevel,tickSolo,soloThrow,levelRules,TARGET_TYPES,SOLO_LEVELS,SOLO_SECONDS,SOLO_FLIGHT,SOLO_HIT_POINTS,soloFieldSize,resizeSoloField,moveSoloAim,COTTON_MAGAZINE,COTTON_RELOAD,POWER_DAMAGE,POWER_PACK,POWER_PACK_COST,cottonReloadLeft,selectSoloWeapon,soloCanThrow,soloAccuracy,levelReward,buyPowerAmmo,ARENA_NAMES} from '../solo.js';
 import {W,H} from '../engine.js';
 function rng(seed=123){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 function playing(){const s=newSoloRun();startSoloLevel(s);tickSolo(s,3,rng());assert.equal(s.phase,'playing');return s}
@@ -22,7 +22,7 @@ test('Different targets appear within field, fall and move sideways; no target p
  for(let i=0;i<550;i++){tickSolo(s,.1,random);assert(s.targets.length<=3);assert(s.targets.filter(t=>t.kind==='penalty').length<=1);for(const t of s.targets){kinds.add(t.kind);assert(t.x>=t.r&&t.x<=W-t.r);assert(t.y>=t.r&&t.y<=H-t.r);assert(t.avatar>=0&&t.avatar<15);assert(t.kind==='fall'?t.vy>0:t.kind==='fast'?t.vx!==0:!t.vx&&!t.vy)}}
  assert.deepEqual([...kinds].sort(),['fall','fast','penalty','still']);
 });
-test('No cooldown; one target scores at most once despite same instant shots',()=>{
+test('Shots within the magazine have no cooldown; one target scores at most once despite same instant shots',()=>{
  const s=playing();isolate(s,target(s));for(let i=0;i<8;i++)assert(soloThrow(s,500,300));
  tickSolo(s,SOLO_FLIGHT-.01);assert.equal(s.score,0);tickSolo(s,.02);
  assert.equal(s.score,10);assert.equal(s.total,10);assert.equal(s.levelThrows,8);assert.equal(s.levelHits,1);assert.equal(s.targets.length,0);
@@ -54,14 +54,14 @@ test('Overlapping moving targets: one throw cannot score twice',()=>{
  soloThrow(s,515,300);tickSolo(s,SOLO_FLIGHT+.01);assert.equal(s.score,10);assert.equal(s.targets.length,2);
  assert.equal(s.targets[0].remaining,10);assert.equal(s.targets[1].remaining,20);
 });
-test('Red target deducts 10 once, even below zero; no positive hit for penalty',()=>{
+test('Red target deducts 20 once, even below zero; no positive hit for penalty',()=>{
  const s=playing();isolate(s,target(s,'penalty'));
  for(let i=0;i<4;i++)assert(soloThrow(s,500,300));
- tickSolo(s,.35);assert.equal(s.score,-10);assert.equal(s.total,-10);
+ tickSolo(s,.35);assert.equal(s.score,-20);assert.equal(s.total,-20);
  assert.equal(s.penalties,1);assert.equal(s.levelPenalties,1);assert.equal(s.hits,0);assert.equal(s.levelHits,0);
- assert.equal(s.targets.length,0);assert.equal(s.effects[0].points,-10);
+ assert.equal(s.targets.length,0);assert.equal(s.effects[0].points,-20);
  isolate(s,target(s,'still'));soloThrow(s,500,300);tickSolo(s,.35);
- assert.equal(s.score,0);assert.equal(s.total,0);assert.equal(s.hits,1);
+ assert.equal(s.score,-10);assert.equal(s.total,-10);assert.equal(s.hits,1);
 });
 test('Ignoring a red target or losing a partially hit target has no additional penalty',()=>{
  const s=playing(),red=target(s,'penalty');red.life=.1;isolate(s,red);tickSolo(s,.2);
@@ -72,12 +72,12 @@ test('Ignoring a red target or losing a partially hit target has no additional p
 test('Red targets begin after introduction, never two at the same time',()=>{
  const s=playing();assert(s.targets.every(t=>t.kind!=='penalty'));
  s.targets=[];s.spawned=3;s.spawnAt=0;tickSolo(s,.03,()=>.05);
- assert.equal(s.targets.length,1);assert.equal(s.targets[0].kind,'penalty');assert.equal(s.targets[0].remaining,-10);
+ assert.equal(s.targets.length,1);assert.equal(s.targets[0].kind,'penalty');assert.equal(s.targets[0].remaining,-20);
  s.spawnAt=0;tickSolo(s,.03,()=>.05);assert.equal(s.targets.filter(t=>t.kind==='penalty').length,1);
 });
 test('A penalty can cause a previously reached quota to fail',()=>{
  const s=playing();s.score=100;s.total=100;isolate(s,target(s,'penalty'));soloThrow(s,500,300);tickSolo(s,.35);
- tickSolo(s,60-s.elapsed,rng());assert.equal(s.phase,'failed');assert.equal(s.score,90);assert.equal(s.total,90);
+ tickSolo(s,60-s.elapsed,rng());assert.equal(s.phase,'failed');assert.equal(s.score,80);assert.equal(s.total,80);
 });
 test('Field matches wide and portrait aspect ratios; aiming uses the entire new width',()=>{
  const wide=soloFieldSize(900,300),portrait=soloFieldSize(300,900);
@@ -102,7 +102,7 @@ test('Misses never deduct points; invalid shots rejected',()=>{
 test('Once quota is met, keep scoring until exact 60s; next level resets only round values',()=>{
  const s=playing();for(let i=0;i<10;i++){isolate(s,target(s));soloThrow(s,500,300);tickSolo(s,SOLO_FLIGHT+.02)}
  assert.equal(s.score,100);assert.equal(s.phase,'playing');
- isolate(s,target(s,'fall'));soloThrow(s,500,300);tickSolo(s,SOLO_FLIGHT+.02);
+ tickSolo(s,3,rng());isolate(s,target(s,'fall'));assert(soloThrow(s,500,300));tickSolo(s,SOLO_FLIGHT+.02);
  tickSolo(s,60-s.elapsed,rng());assert.equal(s.phase,'passed');assert.equal(s.total,110);assert.equal(s.highestCleared,1);
  assert(startSoloLevel(s));assert.equal(s.level,2);assert.equal(s.score,0);assert.equal(s.elapsed,0);assert.equal(s.total,110);assert.equal(s.hits,11);assert.equal(s.levelHits,0);assert.equal(s.phase,'countdown');
 });
@@ -118,4 +118,59 @@ test('Paused round freezes countdown, targets, flight and score',()=>{
  const s=newSoloRun();startSoloLevel(s);s.paused=true;tickSolo(s,10);assert.equal(s.countdown,3);s.paused=false;tickSolo(s,3);
  isolate(s,target(s));soloThrow(s,500,300);s.paused=true;tickSolo(s,60);assert.equal(s.elapsed,0);assert.equal(s.shots.length,1);assert(!soloThrow(s,500,300));
  s.paused=false;tickSolo(s,SOLO_FLIGHT+.01);assert.equal(s.score,10);
+});
+
+test('Ten standard throws trigger exactly 3 seconds of automatic reload; blocked throws are not counted',()=>{
+ const s=playing();s.targets=[];s.spawnAt=100;
+ for(let i=0;i<COTTON_MAGAZINE;i++)assert(soloThrow(s,0,0));
+ assert.equal(s.cottonAmmo,0);assert.equal(s.levelThrows,10);assert.equal(cottonReloadLeft(s),COTTON_RELOAD);
+ assert(!soloCanThrow(s));assert(!soloThrow(s,0,0));
+ tickSolo(s,2.99);assert(!soloThrow(s,0,0));assert(cottonReloadLeft(s)>0);
+ tickSolo(s,.01001);assert.equal(s.cottonAmmo,10);assert.equal(cottonReloadLeft(s),0);assert(soloThrow(s,0,0));assert.equal(s.levelThrows,11);
+});
+test('Reload pauses with game and resets at next level; weapon switching cannot bypass it',()=>{
+ const s=playing();s.spawnAt=100;s.powerAmmo=2;
+ for(let i=0;i<10;i++)assert(soloThrow(s,0,0));
+ tickSolo(s,1);s.paused=true;tickSolo(s,5);assert(Math.abs(cottonReloadLeft(s)-2)<1e-8);
+ assert(!selectSoloWeapon(s,'power'));s.paused=false;
+ assert(selectSoloWeapon(s,'power'));assert(soloThrow(s,0,0));assert.equal(s.powerAmmo,1);
+ assert(selectSoloWeapon(s,'cotton'));assert(!soloThrow(s,0,0));tickSolo(s,2.01);assert.equal(s.cottonAmmo,10);
+ s.phase='passed';assert(startSoloLevel(s));assert.equal(s.cottonAmmo,10);assert.equal(s.reloadUntil,null);assert.equal(s.weapon,'cotton');assert.equal(s.powerAmmo,1);
+});
+test('Power ammo doubles damage, deducts on a miss, remembers weapon in flight, and falls back when empty',()=>{
+ const s=playing();isolate(s,target(s,'fast'));assert(!selectSoloWeapon(s,'power'));
+ s.powerAmmo=3;assert(selectSoloWeapon(s,'power'));assert(soloThrow(s,500,300));
+ assert(selectSoloWeapon(s,'cotton'));tickSolo(s,.35);assert.equal(s.score,20);assert.equal(s.targets[0].remaining,10);assert.equal(s.hits,1);
+ assert(selectSoloWeapon(s,'power'));assert(soloThrow(s,500,300));tickSolo(s,.35);assert.equal(s.score,30);assert.equal(s.hits,2);assert.equal(s.targets.length,0);
+ assert(soloThrow(s,0,0));assert.equal(s.powerAmmo,0);assert.equal(s.weapon,'cotton');tickSolo(s,.35);assert.equal(s.score,30);assert.equal(s.levelThrows,3);
+ assert.equal(s.cottonAmmo,10);assert(!selectSoloWeapon(s,'power'));
+});
+test('Turbo hit against red gives the same -20 penalty and consumes ammo',()=>{
+ const s=playing();isolate(s,target(s,'penalty'));s.powerAmmo=1;selectSoloWeapon(s,'power');
+ assert(soloThrow(s,500,300));tickSolo(s,.35);
+ assert.equal(s.total,-20);assert.equal(s.hits,0);assert.equal(s.levelPenalties,1);assert.equal(s.powerAmmo,0);
+});
+test('Accuracy rewards have distinct tiers; score converts at ten points per coin',()=>{
+ for(const [h,t,b] of [[0,0,0],[5,10,0],[6,10,2],[15,20,5],[9,10,10],[10,10,10]]){
+  const s=playing();s.score=157;s.levelHits=h;s.levelThrows=t;
+  assert.equal(soloAccuracy(s),t?Math.round(h/t*100):0);
+  assert.deepEqual(levelReward(s),{base:15,bonus:b,accuracy:t?Math.round(h/t*100):0,total:15+b});
+ }
+});
+test('Successful result awards coins exactly once; five-shot purchases, budget, carrying balance',()=>{
+ const s=playing();s.score=150;s.total=150;s.levelHits=9;s.levelThrows=10;
+ assert(!buyPowerAmmo(s,5));s.elapsed=59.9;tickSolo(s,.1);
+ assert.equal(s.phase,'passed');assert.equal(s.coins,25);assert.equal(s.reward.bonus,10);
+ tickSolo(s,20);assert.equal(s.coins,25);
+ for(const n of [0,-5,1,2.5,6,Infinity,15,NaN])assert(!buyPowerAmmo(s,n));
+ assert(buyPowerAmmo(s,10));assert.equal(s.coins,5);assert.equal(s.powerAmmo,10);
+ assert(!buyPowerAmmo(s,5));assert.equal(s.score,150);assert.equal(s.total,150);
+ assert(startSoloLevel(s));assert.equal(s.level,2);assert.equal(s.score,0);assert.equal(s.coins,5);assert.equal(s.powerAmmo,10);
+ assert(!buyPowerAmmo(s,5));
+});
+test('No reward or shop when level fails; each run starts with empty pocket and full magazine',()=>{
+ const s=playing();s.score=90;s.levelHits=9;s.levelThrows=10;s.elapsed=59.9;tickSolo(s,.1);
+ assert.equal(s.phase,'failed');assert.equal(s.coins,0);assert.equal(s.reward,null);assert(!buyPowerAmmo(s,5));
+ const fresh=newSoloRun();assert.equal(fresh.coins,0);assert.equal(fresh.powerAmmo,0);assert.equal(fresh.cottonAmmo,10);
+ assert.equal(ARENA_NAMES.length,SOLO_LEVELS);assert.equal(new Set(ARENA_NAMES).size,SOLO_LEVELS);
 });

@@ -1,11 +1,13 @@
 // Local, deterministic arcade simulation. No bot, opponent state or networking.
 import {W,H,clamp,COUNTDOWN,AIM_SPEED} from './engine.js';
 export const SOLO_SECONDS=60, SOLO_LEVELS=10, SOLO_FLIGHT=.34, SOLO_HIT_POINTS=10;
+export const COTTON_MAGAZINE=10, COTTON_RELOAD=3, POWER_DAMAGE=20, POWER_PACK=5, POWER_PACK_COST=10;
+export const ARENA_NAMES=Object.freeze(['Garten','Sonnenstrand','Spielplatz','Küchenchaos','Waldlichtung','Werkstatt','Schneedörfchen','Tropenlagune','Mondstation','Neon-Dachterrasse']);
 export const TARGET_TYPES=Object.freeze({
  still:{points:10,color:'#74e9cf',label:'Erscheint'},
  fall:{points:20,color:'#f9cd73',label:'Fallend'},
  fast:{points:30,color:'#f6a0d8',label:'Schnell'},
- penalty:{points:-10,color:'#ff777f',label:'Meiden'}
+ penalty:{points:-20,color:'#ff777f',label:'Meiden'}
 });
 export function levelRules(level){
  const n=clamp(Math.trunc(level)||1,1,SOLO_LEVELS)-1;
@@ -16,7 +18,7 @@ export function levelRules(level){
 export function newSoloRun(){
  return {phase:'intro',paused:false,level:1,width:W,height:H,elapsed:0,countdown:COUNTDOWN,score:0,total:0,
   hits:0,throws:0,penalties:0,levelHits:0,levelThrows:0,levelPenalties:0,highestCleared:0,targets:[],shots:[],effects:[],
-  nextId:1,spawnAt:0,spawned:0};
+  nextId:1,spawnAt:0,spawned:0,coins:0,powerAmmo:0,weapon:'cotton',cottonAmmo:COTTON_MAGAZINE,reloadUntil:null,reward:null};
 }
 // Keep the virtual short side at 600 units, adapting the other axis to the actual viewport.
 // A uniform SVG scale preserves circular hitboxes and original avatar aspect ratios.
@@ -42,7 +44,7 @@ export function startSoloLevel(s){
  if(s.phase==='passed')s.level++;
  s.phase='countdown';s.paused=false;s.elapsed=0;s.countdown=COUNTDOWN;
  s.score=0;s.levelHits=0;s.levelThrows=0;s.levelPenalties=0;s.targets=[];s.shots=[];s.effects=[];
- s.spawnAt=0;s.spawned=0;
+ s.spawnAt=0;s.spawned=0;s.cottonAmmo=COTTON_MAGAZINE;s.reloadUntil=null;s.weapon='cotton';s.reward=null;
  return true;
 }
 const range=(rng,a,b)=>a+(b-a)*rng();
@@ -51,10 +53,11 @@ function targetType(s,rng){
  if(s.spawned===0)return 'still';
  if(s.spawned===1)return 'fall';
  if(s.spawned===2)return 'fast';
- const n=rng(),fastChance=Math.min(.39,.14+(s.level-1)*.025);
- const negativeChance=s.targets.some(t=>t.kind==='penalty')?0:Math.min(.20,.12+(s.level-1)*.009);
+ const n=rng(),fastChance=Math.min(.29,.14+(s.level-1)*.017);
+ const redLimit=s.level>=5?2:1;
+ const negativeChance=s.targets.filter(t=>t.kind==='penalty').length>=redLimit?0:Math.min(.30,.20+(s.level-1)*.012);
  if(n<negativeChance)return 'penalty';
- return n<negativeChance+fastChance?'fast':n<negativeChance+fastChance+.40?'fall':'still';
+ return n<negativeChance+fastChance?'fast':n<negativeChance+fastChance+.36?'fall':'still';
 }
 function spawn(s,rng){
  const rule=levelRules(s.level);
@@ -79,11 +82,45 @@ function spawn(s,rng){
  }
  return false;
 }
+// A throw consumes one round at launch, even when it misses. The impact remembers its weapon.
+export function cottonReloadLeft(s){return s.reloadUntil===null?0:Math.max(0,s.reloadUntil-s.elapsed)}
+function updateReload(s){
+ if(s.reloadUntil!==null&&s.elapsed>=s.reloadUntil-1e-8){
+  s.reloadUntil=null;s.cottonAmmo=COTTON_MAGAZINE;
+ }
+}
+export function selectSoloWeapon(s,weapon){
+ if(!s||s.phase!=='playing'||s.paused||!['cotton','power'].includes(weapon))return false;
+ if(weapon==='power'&&s.powerAmmo<=0)return false;
+ s.weapon=weapon;return true;
+}
+export function soloCanThrow(s){
+ return !!s&&s.phase==='playing'&&!s.paused&&s.elapsed<SOLO_SECONDS&&s.shots.length<256&&
+  (s.weapon==='power'?s.powerAmmo>0:s.cottonAmmo>0&&s.reloadUntil===null);
+}
 export function soloThrow(s,x,y){
- if(!s||s.phase!=='playing'||s.paused||!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>s.width||y<0||y>s.height||s.elapsed>=SOLO_SECONDS||s.shots.length>=256)return false;
+ if(!s||!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>s.width||y<0||y>s.height||!soloCanThrow(s))return false;
+ const weapon=s.weapon,damage=weapon==='power'?POWER_DAMAGE:SOLO_HIT_POINTS;
+ if(weapon==='power'){
+  s.powerAmmo--;if(s.powerAmmo===0)s.weapon='cotton';
+ }else{
+  s.cottonAmmo--;if(s.cottonAmmo===0)s.reloadUntil=s.elapsed+COTTON_RELOAD;
+ }
  s.throws++;s.levelThrows++;
- s.shots.push({id:s.nextId++,x,y,t:s.elapsed,impact:s.elapsed+SOLO_FLIGHT});
+ s.shots.push({id:s.nextId++,x,y,t:s.elapsed,impact:s.elapsed+SOLO_FLIGHT,weapon,damage});
  return true;
+}
+export function soloAccuracy(s){return s.levelThrows?Math.round(s.levelHits/s.levelThrows*100):0}
+export function levelReward(s){
+ const accuracy=soloAccuracy(s),base=Math.floor(Math.max(0,s.score)/10);
+ const bonus=accuracy>=90?10:accuracy>=75?5:accuracy>=60?2:0;
+ return {base,bonus,accuracy,total:base+bonus};
+}
+export function buyPowerAmmo(s,count){
+ if(!s||s.phase!=='passed'||!Number.isSafeInteger(count)||count<=0||count%POWER_PACK!==0)return false;
+ const cost=count/POWER_PACK*POWER_PACK_COST;
+ if(!Number.isSafeInteger(cost)||cost>s.coins)return false;
+ s.coins-=cost;s.powerAmmo+=count;return true;
 }
 function impact(s,q){
  let hit=null,best=Infinity;
@@ -97,7 +134,7 @@ function impact(s,q){
    points=hit.remaining;hit.remaining=0;s.penalties++;s.levelPenalties++;
   }else{
    // Earn each hit's actual value. Only a depleted target disappears.
-   points=Math.min(SOLO_HIT_POINTS,hit.remaining);
+   points=Math.min(q.damage,hit.remaining);
    hit.remaining-=points;s.hits++;s.levelHits++;
   }
   s.score+=points;s.total+=points;
@@ -109,6 +146,7 @@ function finish(s){
  s.elapsed=SOLO_SECONDS;
  if(s.score>=levelRules(s.level).goal){
   s.highestCleared=s.level;s.phase=s.level===SOLO_LEVELS?'complete':'passed';
+  s.reward=levelReward(s);s.coins+=s.reward.total;
  }else s.phase='failed';
  s.shots=[];s.targets=[];s.paused=false;
 }
@@ -125,7 +163,7 @@ export function tickSolo(s,dt,rng=Math.random){
    continue;
   }
   const step=Math.min(rest,.025,SOLO_SECONDS-s.elapsed);
-  rest-=step;s.elapsed=Math.min(SOLO_SECONDS,s.elapsed+step);
+  rest-=step;s.elapsed=Math.min(SOLO_SECONDS,s.elapsed+step);updateReload(s);
   for(const t of s.targets){t.x+=t.vx*step;t.y+=t.vy*step}
   s.targets=s.targets.filter(t=>s.elapsed-t.born<t.life&&t.x>=t.r&&t.x<=s.width-t.r&&t.y>=t.r&&t.y<=s.height-t.r);
   const pending=[];
