@@ -1,18 +1,20 @@
-# Crazy Aim Duell · Version 0.3.0
+# Crazy Aim Duell · Version 0.3.1
 
 Eigenständiges, frontales Echtzeit-Duell mit den eigenen Figuren aus Number Rush. Dieses Projekt ist **nicht** das bisherige Crazy Throw Duell. Das alte Wurfspiel (V0.7.0) wird dadurch nicht verändert.
 
-## Neuer Singleplayer: Zieljagd (V0.3)
+## Singleplayer: Zieljagd (V0.3.1)
 
 Im Hauptmenü **Singleplayer · Zieljagd** wählen. Dieser Modus ist vollständig lokal und unabhängig von Bot-Duell und Multiplayer.
 
 - Auf dem Feld ist keine eigene Figur sichtbar; es gibt kein Ausweichen, keine LP, keinen Bot.
+- Die Spielfläche nutzt jetzt die volle Bildschirmbreite. Joystick links unten und Wurfknopf rechts unten liegen halbtransparent auf dem Spielfeld. Die Spielfeldkoordinaten passen sich beim Drehen des Geräts an, ohne die Figuren oder kreisförmigen Trefferflächen zu verzerren. Es gibt keine seitlichen Bedienfelder.
 - Links mit dem Joystick zielen, rechts Wattebäusche werfen. Am Desktop: WASD oder Pfeiltasten zum Zielen, Leertaste zum Werfen. Kein automatisches Dauerfeuer, keine Kosten oder Nachladezeit.
-- Verschiedene bekannte Number-Rush-Figuren erscheinen zufällig: stationäre Ziele (10 Punkte), herunterfallende Ziele (15 Punkte), seitlich schnell laufende Ziele (20 Punkte). Der farbige Kreis um jede Figur ist ihre Trefferfläche.
-- Die Wattebäusche fliegen 0,34 Sekunden zum Zielpunkt. Treffer werden bei Ankunft geprüft; ein Treffer entfernt genau eine Figur. Fehlschüsse und entkommene Figuren kosten keine Punkte.
+- Verschiedene bekannte Number-Rush-Figuren erscheinen zufällig: stationäre Ziele (10 Punkte, ein Treffer), herunterfallende Ziele (20 Punkte, zwei Treffer), seitlich schnell laufende Ziele (30 Punkte, drei Treffer). Der farbige Kreis um jede Figur ist ihre Trefferfläche. Angezeigt werden ausschließlich die verbliebenen Punkte, also z. B. 30 → 20 → 10 → verschwunden.
+- Die Wattebäusche fliegen 0,34 Sekunden zum Zielpunkt. Treffer werden bei Ankunft geprüft. Jeder positive Treffer bringt 10 Punkte, auch wenn die Figur danach noch nicht vollständig getroffen wurde. Eine normale Figur verschwindet, sobald ihre Restpunkte null sind. Fehlschüsse und entkommene Figuren kosten keine Punkte.
+- Rote, gestrichelt umrandete Ziele mit −10 sind Minuspunkte-Ziele. Nach den drei ersten positiven Zielen können sie zufällig erscheinen (ca. 12–20 % der Zielart-Auswahl, abhängig vom Level, höchstens eines gleichzeitig). Wer eines trifft, verliert 10 Level- und Gesamtpunkte, auch unter null. Das rote Ziel verschwindet beim ersten Treffer; ignoriert man es, läuft es ohne Abzug ab. Minuspunkte können ein bereits erreichtes Levelziel wieder unterschreiten.
 - 3 Sekunden Countdown, anschließend 60 Sekunden pro Level. Das Levelziel ist 100, 150, 200, ... bis 550 Punkte in Level 10. Das gesamte Zeitfenster steht für weitere Punkte zur Verfügung, auch wenn das Mindestziel schon erreicht wurde.
 - Nach Ablauf: bei erfülltem Ziel nächstes Level mit frischen 60 Sekunden; bei nicht erfülltem Ziel endet der Durchlauf. Nach Level 10 ist die Zieljagd gewonnen. Die Levelpunkte starten bei null, die Gesamtpunkte werden über die Level addiert. Schnellere, kleinere und mehr Ziele steigern den Schwierigkeitsgrad.
-- Levelergebnis, Gesamtpunkte, Trefferquote und persönliche Bestleistung werden angezeigt. Der Rekord bleibt lokal auf dem Gerät gespeichert; keine Online-Rangliste. Bei Pause oder Wechsel zu einer anderen App steht die Zeit still.
+- Levelergebnis, Gesamtpunkte, Trefferquote und persönliche Bestleistung werden angezeigt. Der Rekord (höchste erreichte Gesamtpunktzahl) bleibt lokal auf dem Gerät gespeichert; keine Online-Rangliste. Positive Treffer zählen zur Trefferquote, Minuspunkte-Treffer nicht. Bei Pause oder Wechsel zu einer anderen App steht die Zeit still.
 
 ## Duell spielen
 
@@ -31,24 +33,26 @@ Am Desktop: **WASD** zum Zielen, **Pfeiltasten** zum Ausweichen, **Leertaste** z
 ## Update auf GitHub Pages
 
 1. ZIP entpacken.
-2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; auch die neuen Dateien solo.js und solo-ui.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
+2. Alle Dateien und Ordner direkt in der Wurzelebene des bestehenden Repository Crazy-Aim-Duell überschreiben; auch die aktualisierten Dateien solo.js und solo-ui.js mit hochladen. index.html muss direkt auf der obersten Ebene liegen.
 3. Auf die erfolgreiche Bereitstellung durch GitHub Pages warten.
-4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.3.0 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA erzwingt beim Start keine Ausrichtung. Für das Duell das Handy von Hand ins Querformat drehen (automatisches Drehen ggf. einschalten).
+4. Beide Handys öffnen https://uwe77xxx.github.io/Crazy-Aim-Duell/ und aktualisieren die App; im Menü muss V0.3.1 stehen. Alte und neue Versionen können nicht zusammen spielen. Android: im Browser-Menü App installieren. iPhone: Safari → Teilen → Zum Home-Bildschirm. Die PWA erzwingt beim Start keine Ausrichtung. Für das Duell das Handy von Hand ins Querformat drehen (automatisches Drehen ggf. einschalten).
 
 Nicht in das bestehende Repository crazy-throw-duell hochladen!
 
 ### Kompatibilitätsupdate V0.2.2 (Chrome / Android)
 
-Bei einem Android-Gerät war V0.2.1 korrekt als WebAPK registriert, startete aber nicht über das installierte Symbol. Die direkte Browser-Nutzung und andere WebAPKs funktionierten. Bei den funktionierenden Apps war im Unterschied zu Crazy Aim keine native Ausrichtung im Manifest festgelegt. V0.2.2 entfernt daher die erzwungene Ausrichtung beim Start, verwendet wie die funktionierenden Apps die Projekt-URL als Startadresse (./) und verzichtet auf den Versionsparameter am Manifest-Link. Die eindeutige App-ID /Crazy-Aim-Duell/ und der eigene Cache-Namensraum bleiben erhalten. Die Startanzeige und der Neu-laden-Button aus V0.2.1 bleiben ebenfalls verfügbar. Die Startkonfiguration bleibt in V0.3.0 unverändert; Bot-Duell, Multiplayer und deren Neigungssteuerung bleiben erhalten.
+Bei einem Android-Gerät war V0.2.1 korrekt als WebAPK registriert, startete aber nicht über das installierte Symbol. Die direkte Browser-Nutzung und andere WebAPKs funktionierten. Bei den funktionierenden Apps war im Unterschied zu Crazy Aim keine native Ausrichtung im Manifest festgelegt. V0.2.2 entfernt daher die erzwungene Ausrichtung beim Start, verwendet wie die funktionierenden Apps die Projekt-URL als Startadresse (./) und verzichtet auf den Versionsparameter am Manifest-Link. Die eindeutige App-ID /Crazy-Aim-Duell/ und der eigene Cache-Namensraum bleiben erhalten. Die Startanzeige und der Neu-laden-Button aus V0.2.1 bleiben ebenfalls verfügbar. Die Startkonfiguration bleibt in V0.3.1 unverändert; Bot-Duell, Multiplayer und deren Neigungssteuerung bleiben erhalten.
+
+Der Start über das installierte Symbol wurde inzwischen vom Nutzer als funktionierend bestätigt. V0.3.1 behält das Manifest unverändert. Eine funktionierende Installation muss nicht deinstalliert werden.
 
 Nach dem Upload:
-- Nur die defekte Crazy-Aim-App deinstallieren, nicht Chrome, andere Spiele oder die funktionierende Verknüpfung.
-- https://uwe77xxx.github.io/Crazy-Aim-Duell/ in Chrome öffnen und aktualisieren, bis V0.3.0 angezeigt wird.
+- Vorhandene funktionierende Installation behalten, App schließen und neu öffnen. Bei Bedarf die Seite in Chrome aktualisieren.
+- https://uwe77xxx.github.io/Crazy-Aim-Duell/ in Chrome öffnen und aktualisieren, bis V0.3.1 angezeigt wird.
 - Im Chrome-Menü App installieren wählen; nach der Installation zuerst aufrecht gehalten öffnen, dann zum Spielen quer drehen. Automatische Bildschirmdrehung bei Bedarf aktivieren.
 - Bei weiterhin ausbleibendem Start in Chrome chrome://webapks öffnen. Für Crazy Aim sollen Start URL und Scope auf /Crazy-Aim-Duell/ enden, die Manifest URL soll keinen Versionsparameter haben und Orientation soll leer sein.
 - Die funktionierende Verknüpfung kann weiter verwendet werden. Bitte nicht pauschal sämtliche Website-Daten der gemeinsamen GitHub-Domain löschen, da andere Spiele betroffen sein können.
 
-Die Ursache des Android-Startfehlers ist noch nicht sicher nachgewiesen; die neue Konfiguration wurde automatisiert geprüft. Eine echte Android-WebAPK-Installation und ihr Start auf dem betroffenen Gerät sind noch zu testen.
+Die frühere Ursache wurde nicht abschließend nachgewiesen; die funktionierende Manifest-Konfiguration bleibt erhalten. V0.3.1 wurde automatisiert geprüft; das neue Overlay-Layout und der Schwierigkeitsgrad sind auf dem tatsächlichen Gerät zu testen.
 
 ## Zwei Handys
 

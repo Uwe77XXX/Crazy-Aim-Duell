@@ -1,4 +1,4 @@
-const CACHE='crazy-aim-v0.3.0';
+const CACHE='crazy-aim-v0.3.1';
 const BASE=new URL('./',self.location.href);
 const START=new URL('index.html',BASE).href;
 const FILES=['index.html','style.css','app.js','engine.js','solo.js','solo-ui.js','tilt.js','net.js','avatars.js','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'];

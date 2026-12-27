@@ -84,3 +84,39 @@
  .solo-throw{min-height:52px;max-width:95px}.solo-layout .solo-action{gap:4px}
  .solo-type-legend.compact{gap:2px}.solo-hud{gap:6px}.solo-pause{min-height:25px;padding:4px 8px}
 }
+
+/* Penalty score remains legible even when the numeric score is below zero. */
+.solo-hud strong.negative-score,.solo-penalty-result{color:var(--red)}
+.solo-type-legend.compact{gap:4px}
+.solo-action #soloHitStatus{text-align:center;line-height:1.2}
+@media (max-height:300px) and (orientation:landscape){
+ .solo-type-legend.compact{gap:2px;font-size:.52rem}
+}
+
+/* Full-width solo arena: controls float above, not beside, the playfield. */
+.solo-game{padding-left:0;padding-right:0;gap:4px;padding-bottom:max(0px,env(safe-area-inset-bottom))}
+.solo-game .solo-hud{padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}
+.solo-game .solo-layout{position:relative;display:block;flex:1;min-height:0;width:100%;isolation:isolate;overflow:hidden}
+.solo-game .solo-layout .arena-wrap{position:absolute;inset:0;display:block;container-type:normal}
+.solo-game .solo-arena{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-top:1px solid #6b93a559;border-radius:0;box-shadow:none}
+.solo-game .solo-layout .control-rail{position:absolute;z-index:3;bottom:clamp(8px,2.4vh,24px);width:auto;min-width:0;min-height:0;max-width:38%;padding:0;gap:4px;border:0;background:transparent;pointer-events:none;justify-content:flex-end}
+.solo-game .solo-layout .aim-rail{left:max(12px,calc(env(safe-area-inset-left) + 6px));align-items:center}
+.solo-game .solo-layout .action-rail{right:max(12px,calc(env(safe-area-inset-right) + 6px));align-items:center;gap:4px}
+.solo-game .solo-layout .control-title,.solo-game .solo-layout .control-caption{color:#e2eef5;text-shadow:0 1px 5px #07111c,0 1px 2px #07111c}
+.solo-game #soloPad{width:clamp(83px,25vh,142px);max-width:100%;pointer-events:auto;border:2px solid #bce7ec91;box-shadow:0 3px 12px #02091633;background:radial-gradient(circle,#46738345 0 16%,#173b4c42 17% 49%,#b4e9e84f 50% 52%,#152d4269 53%)}
+.solo-game #soloKnob{color:#d9fff6;background:#4f9d9b77;border:2px solid #b9fff4ad;box-shadow:0 3px 8px #0004}
+.solo-game .joy-h,.solo-game .joy-v{color:#e2fffd66}
+.solo-game #soloThrow{pointer-events:auto;width:clamp(84px,25vh,142px);min-height:0;aspect-ratio:1.04;padding:5px 3px;background:linear-gradient(155deg,#ffdb855b,#eeb65b45);border:2px solid #ffe4a8ba;border-radius:50%;box-shadow:0 3px 12px #0003;color:#fff4d8;text-shadow:0 1px 4px #172438}
+.solo-game #soloThrow small{color:#fff3d4;font-size:clamp(.48rem,1.05vw,.69rem)}
+.solo-game #soloThrow.fired{background:#ffcf79a3}
+.solo-game .solo-avoid-hint{color:#ffabb1;font-size:clamp(.57rem,1.2vw,.75rem);font-weight:800;text-shadow:0 1px 4px #101a2b}
+.solo-game .orientation-hint{padding:0 6px 3px}
+@media (orientation:portrait){
+ .solo-game #soloPad,.solo-game #soloThrow{width:clamp(90px,28vw,142px)}
+ .solo-game .solo-layout .control-rail{bottom:12px}
+}
+@media (max-height:300px) and (orientation:landscape){
+ .solo-game #soloPad,.solo-game #soloThrow{width:clamp(70px,28vh,90px)}
+ .solo-game .solo-layout .control-rail{bottom:5px;gap:2px}
+ .solo-game .solo-layout .control-title,.solo-game #soloHitStatus{display:none}
+}

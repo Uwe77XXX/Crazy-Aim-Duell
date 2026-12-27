@@ -38,7 +38,7 @@ function worker(){
  const cache={async addAll(reqs){for(const r of reqs){requests.push(r.url);data.set(r.url,new Response('cached:'+r.url))}},async match(k){const v=data.get(typeof k==='string'?k:k.url);return v?.clone()},async put(k,v){data.set(k,v.clone())}};
  const context={
   self:{location:{href:base+'sw.js'},addEventListener:(type,fn)=>handlers[type]=fn,async skipWaiting(){},clients:{async claim(){}}},
-  caches:{async open(){return cache},async keys(){return ['crazy-aim-v0.2.0','crazy-aim-v0.2.1','crazy-aim-v0.2.2','crazy-aim-v0.3.0','crazy-throw-v0.7.0','number-rush']},async delete(k){deleted.push(k)}},
+  caches:{async open(){return cache},async keys(){return ['crazy-aim-v0.2.0','crazy-aim-v0.2.1','crazy-aim-v0.2.2','crazy-aim-v0.3.0','crazy-aim-v0.3.1','crazy-throw-v0.7.0','number-rush']},async delete(k){deleted.push(k)}},
   fetch:(...args)=>fetcher(...args),URL,Request,Response,AbortController,setTimeout,clearTimeout
  };
  vm.runInNewContext(readFileSync(fromRoot('sw.js'),'utf8'),context);
@@ -74,7 +74,7 @@ test('Deployment errors fall back to installed version; successful loads refresh
 });
 test('Worker touches only Crazy Aim requests and previous Crazy Aim caches',async()=>{
  const w=worker();await w.lifecycle('activate');
- assert.deepEqual(w.deleted,['crazy-aim-v0.2.0','crazy-aim-v0.2.1','crazy-aim-v0.2.2']);
+ assert.deepEqual(w.deleted,['crazy-aim-v0.2.0','crazy-aim-v0.2.1','crazy-aim-v0.2.2','crazy-aim-v0.3.0']);
  assert.equal(w.request('https://uwe77xxx.github.io/crazy-throw-duell/index.html'),undefined);
  assert.equal(w.request('https://example.com/index.html'),undefined);
  assert.equal(w.request(base+'app.js','cors','POST'),undefined);

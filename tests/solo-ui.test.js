@@ -4,7 +4,7 @@ import {createSoloController} from '../solo-ui.js';
 
 // Lightweight DOM seam for controller integration. This is not a layout/browser test.
 test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry and cleanup',()=>{
- const ids=new Map(),frames=new Map(),records=new Map();let frameId=0,time=0;
+ const ids=new Map(),frames=new Map(),records=new Map();let frameId=0,time=0,fieldWidth=1000,fieldHeight=600;
  class El extends EventTarget{
   constructor(tag='div'){super();this.tagName=tag;this.id='';this.parent=null;this.children=[];this.style={};this.hidden=false;this.disabled=false;this.classList={toggle(){},add(){},remove(){}};this.attrs={};this._html='';this.textContent='';this.pointer=null}
   set innerHTML(s){
@@ -21,7 +21,7 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
   hasPointerCapture(id){return this.pointer===id}
   setPointerCapture(id){this.pointer=id}
   releasePointerCapture(id){if(this.pointer===id)this.pointer=null}
-  getBoundingClientRect(){return {left:0,top:0,width:100,height:100}}
+  getBoundingClientRect(){return this.id==='field'?{left:0,top:0,width:fieldWidth,height:fieldHeight}:{left:0,top:0,width:100,height:100}}
  }
  const doc=new EventTarget();doc.getElementById=id=>ids.get(id)||null;doc.createElement=t=>new El(t);doc.createElementNS=(_,t)=>new El(t);doc.visibilityState='visible';
  const original={document:globalThis.document,window:globalThis.window,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame,random:Math.random};
@@ -36,19 +36,57 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
   controller.show();assert(app.innerHTML.includes('Zieljagd'));click('soloStart');assert.equal(wakes,1);
   advance(16);advance(3001);assert.equal($('soloCountdown').hidden,true);
   assert.equal($('soloThrow').disabled,false);assert.equal($('soloTargets').children.length,2);
+  assert.equal($('field').getAttribute('viewBox'),'0 0 1000 600');
+  assert.equal($('soloTargets').children[0].children.at(-1).textContent,'10');
+  assert.equal($('soloTargets').children[1].children.at(-1).textContent,'20');
   assert.equal($('meFig'),undefined);assert.equal($('movePad'),undefined);
   let throwEvent=new Event('pointerdown');Object.assign(throwEvent,{pointerType:'touch',button:0});$('soloThrow').dispatchEvent(throwEvent);
   advance(350);assert.equal($('soloScore').textContent,'10 / 100');assert.equal(records.get('cad-solo-record').best,10);
+  // Falling 20-point target moves through the centered crosshair.
+  const falling=$('soloTargets').children[0];assert.equal(falling.children.at(-1).textContent,'20');
+  const y=Number(falling.getAttribute('transform').match(/translate\([^ ]+ ([^)]+)\)/)[1]);
+  advance(Math.round(((300-y)/95-.34)*1000));
+  $('soloThrow').dispatchEvent(throwEvent);advance(350);
+  assert.equal(falling.children.at(-1).textContent,'10');assert.equal($('soloScore').textContent,'20 / 100');
+  $('soloThrow').dispatchEvent(throwEvent);advance(350);
+  assert.equal($('soloScore').textContent,'30 / 100');assert.equal(records.get('cad-solo-record').best,30);
+  // The actual field viewport drives its viewBox. Figure circles are not stretched.
+  fieldWidth=1600;window.dispatchEvent(new Event('resize'));
+  assert.equal($('field').getAttribute('viewBox'),'0 0 1600 600');
+  assert.match($('soloCrosshair').getAttribute('transform'),/translate\(800 300\)/);
+  fieldWidth=1000;window.dispatchEvent(new Event('resize'));
+  assert.equal($('field').getAttribute('viewBox'),'0 0 1000 600');
+  // Force the red target branch after the initial positive targets and aim with the same joystick.
+  Math.random=()=>.05;
+  const redTarget=()=>$('soloTargets').children.find(e=>e.getAttribute('aria-label')?.startsWith('Minuspunkte-Ziel'));
+  for(let i=0;i<100&&!redTarget();i++)advance(100);
+  const red=redTarget();assert(red);assert.equal(red.children.at(-1).textContent,'−10');
+  const xy=e=>e.getAttribute('transform').match(/translate\(([^ ]+) ([^)]+)\)/).slice(1).map(Number);
+  const [rx,ry]=xy(red);
+  const steer=(type,x,y)=>{const event=new Event(type);Object.assign(event,{pointerType:'touch',button:0,pointerId:2,clientX:x,clientY:y});$('soloPad').dispatchEvent(event)};
+  steer('pointerdown',50,50);
+  for(let i=0;i<30;i++){
+   const [x,y]=xy($('soloCrosshair')),dx=rx-x,dy=ry-y,dist=Math.hypot(dx,dy);
+   if(dist<8)break;const mag=Math.min(1,dist/48);steer('pointermove',50+dx/dist*50*mag,50+dy/dist*50*mag);advance(100);
+  }
+  steer('pointerup',50,50);
+  $('soloThrow').dispatchEvent(throwEvent);advance(350);
+  assert.equal($('soloScore').textContent,'20 / 100');assert.equal($('soloTotal').textContent,'20');
+  assert($('soloEffects').children.some(e=>e.children.at(-1).textContent==='−10'));
+  assert.equal($('soloHitStatus').textContent,'3 Treffer · 1 Fehler');
+  Math.random=()=>.5;
+
+
   const old=$('soloCrosshair').getAttribute('transform');
   let down=new Event('pointerdown');Object.assign(down,{pointerType:'touch',button:0,pointerId:1,clientX:90,clientY:50});$('soloPad').dispatchEvent(down);
   advance(100);assert.notEqual($('soloCrosshair').getAttribute('transform'),old);
   let up=new Event('pointerup');Object.assign(up,{pointerId:1});$('soloPad').dispatchEvent(up);
   const stopped=$('soloCrosshair').getAttribute('transform');advance(100);assert.equal($('soloCrosshair').getAttribute('transform'),stopped);
   click('soloPause');const frozen=$('soloClock').textContent;advance(10000);assert.equal($('soloClock').textContent,frozen);
-  click('soloResume');advance(16);advance(61000);assert(app.innerHTML.includes('Zeit abgelaufen'));assert.equal(frames.size,0);
+  click('soloResume');advance(16);advance(61000);assert(app.innerHTML.includes('Zeit abgelaufen'));assert(app.innerHTML.includes('Rote Ziele: −10 Punkte'));assert.equal(frames.size,0);
   click('soloAgain');advance(16);advance(3100);assert.equal($('soloCountdown').hidden,true);
   doc.visibilityState='hidden';doc.dispatchEvent(new Event('visibilitychange'));assert($('soloPauseOverlay'));click('soloQuit');assert.equal(home,1);assert.equal(frames.size,0);
-  controller.show();assert(app.innerHTML.includes('10 P'));click('soloHome');assert.equal(home,2);assert(releases>=2);
+  controller.show();assert(app.innerHTML.includes('30 P'));click('soloHome');assert.equal(home,2);assert(releases>=2);
  }finally{
   controller?.stop();Math.random=original.random;
   for(const key of ['document','window','requestAnimationFrame','cancelAnimationFrame']){if(original[key]===undefined)delete globalThis[key];else globalThis[key]=original[key]}
