@@ -1,6 +1,21 @@
 // Crazy Aim Duell: independent host-authoritative real-time game.
-export const VERSION='0.4.0', W=1000,H=600, HP=100, DAMAGE=5, FLIGHT=.42,
+export const VERSION='0.4.1', W=1000,H=600, HP=100, DAMAGE=5, FLIGHT=.42,
  MOVE_SPEED=290,AIM_SPEED=480,RX=55,RY=67, COUNTDOWN=3;
+export const COTTON_MAGAZINE=20, RELOAD_INTERVAL=.5;
+// Both modes use the same timed magazine. Only simulation ticks can refill it.
+export function setReload(p,held){
+ if(typeof held!=='boolean')return false;
+ if(p.reloading!==held){p.reloading=held;p.reloadProgress=0}
+ return true;
+}
+export function tickReload(p,dt){
+ if(!p.reloading||p.cottonAmmo>=COTTON_MAGAZINE){p.reloadProgress=0;return}
+ p.reloadProgress+=dt;
+ while(p.reloadProgress>=RELOAD_INTERVAL-1e-8&&p.cottonAmmo<COTTON_MAGAZINE){
+  p.reloadProgress=Math.max(0,p.reloadProgress-RELOAD_INTERVAL);p.cottonAmmo++;
+ }
+ if(p.cottonAmmo>=COTTON_MAGAZINE)p.reloadProgress=0;
+}
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function vector(x,y){
  if(typeof x!=='number'||typeof y!=='number'||!Number.isFinite(x)||!Number.isFinite(y))return null;
@@ -12,7 +27,7 @@ export function moveAim(aim,input,dt){
 }
 function player(p,seat){
  return {name:String(p?.name||'Spieler').slice(0,20),avatar:clamp(Math.trunc(Number(p?.avatar)||0),0,14),
- x:seat===0?W*.32:W*.68,y:seat===0?H*.57:H*.43,dx:0,dy:0,inputAt:0,lp:HP,ready:false,throws:0,hits:0,damage:0};
+ x:seat===0?W*.32:W*.68,y:seat===0?H*.57:H*.43,dx:0,dy:0,inputAt:0,lp:HP,ready:false,throws:0,hits:0,damage:0,cottonAmmo:COTTON_MAGAZINE,reloading:false,reloadProgress:0,reloadAt:0};
 }
 export function newMatch(profiles,{bot=false}={}){
  return {phase:'briefing',phaseId:1,players:profiles.map(player),time:0,battleStarted:null,left:null,paused:false,winner:null,
@@ -25,12 +40,13 @@ function event(s,type,seat,x,y,damage=0){
 function shoot(s,seat,x,y){
  const p=s.players[seat];
  if(typeof x!=='number'||typeof y!=='number'||!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>W||y<0||y>H)return false;
- // Safety cap against malformed automated floods only; manual shots never have a cooldown.
+ if(p.cottonAmmo<=0||p.reloading)return false;
+ // Safety cap against malformed automated floods; no cooldown between loaded shots.
  if(s.shots.filter(q=>q.seat===seat).length>=256)return false;
- p.throws++;s.shots.push({id:s.nextId++,seat,x,y,startX:p.x,startY:p.y,t:s.time,impact:s.time+FLIGHT});
+ p.cottonAmmo--;p.throws++;s.shots.push({id:s.nextId++,seat,x,y,startX:p.x,startY:p.y,t:s.time,impact:s.time+FLIGHT});
  return true;
 }
-export function stopMovement(s){for(const p of s.players){p.dx=0;p.dy=0;p.inputAt=s.time}}
+export function stopMovement(s){for(const p of s.players){p.dx=0;p.dy=0;p.inputAt=s.time;setReload(p,false)}}
 export function action(s,seat,a){
  if(!s||s.paused||!a||!Number.isInteger(seat)||seat<0||seat>1||a.phaseId!==s.phaseId)return false;
  const p=s.players[seat];
@@ -40,6 +56,7 @@ export function action(s,seat,a){
   const v=vector(a.x,a.y);if(!v)return false;
   p.dx=v.x;p.dy=v.y;p.inputAt=s.time;return true;
  }
+ if(a.type==='reload'){if(!setReload(p,a.held))return false;p.reloadAt=s.time;return true}
  if(a.type==='throw')return shoot(s,seat,a.x,a.y);
  return false;
 }
@@ -62,8 +79,14 @@ function runBot(s,dt){
  const targetX=clamp(p.x+p.dx*MOVE_SPEED*.12,0,W),targetY=clamp(p.y+p.dy*MOVE_SPEED*.12,0,H);
  const dx=targetX-s.botAim.x,dy=targetY-s.botAim.y,dist=Math.hypot(dx,dy),max=370*dt;
  if(dist>0){s.botAim.x+=dx*Math.min(1,max/dist);s.botAim.y+=dy*Math.min(1,max/dist)}
+ // The bot uses exactly the same magazine rules, automatically holding reload
+ // whenever its ammo is low. It can still dodge and aim during this time.
+ if(b.reloading){
+  if(b.cottonAmmo>=COTTON_MAGAZINE)setReload(b,false);
+  else {b.reloadAt=s.time;return}
+ }else if(b.cottonAmmo<=3){setReload(b,true);b.reloadAt=s.time;return}
  if(s.time>=s.botAt){
-  // The bot must aim and may miss. No human weapon restriction is imposed.
+  // The bot must aim and may miss.
   shoot(s,1,clamp(s.botAim.x+(Math.random()-.5)*75,0,W),clamp(s.botAim.y+(Math.random()-.5)*75,0,H));
   s.botAt=s.time+.48+Math.random()*.5;
  }
@@ -78,6 +101,8 @@ export function tick(s,dt){
  for(const p of s.players){
   // Prevent a held movement from surviving an interrupted connection.
   if(s.time-p.inputAt>.65){p.dx=0;p.dy=0}
+  if(s.time-p.reloadAt>.65)setReload(p,false);
+  tickReload(p,dt);
   const pos=limitPosition(p.x+p.dx*MOVE_SPEED*dt,p.y+p.dy*MOVE_SPEED*dt);p.x=pos.x;p.y=pos.y;
  }
  const pending=[];

@@ -33,13 +33,15 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
  let wakes=0,releases=0,home=0,controller;
  const advance=ms=>{time+=ms;const tasks=[...frames];frames.clear();for(const [,fn] of tasks)fn(time)};
  const click=id=>$(id).onclick();
+ const hold=(type,id='soloReload')=>{const e=new Event(type);Object.assign(e,{pointerType:'touch',pointerId:9,button:0});$(id).dispatchEvent(e)};
+
  try{
   controller=createSoloController({app,onHome:()=>{home++;controller.stop();app.innerHTML=''},beep(){},buzz(){},wake(){wakes++},releaseWake(){releases++},read:(k,f)=>records.get(k)??f,store:(k,v)=>records.set(k,v)});
   controller.show();assert(app.innerHTML.includes('Zieljagd'));click('soloStart');assert.equal(wakes,1);assert.equal(audioInstances.length,1);assert.equal(audioInstances[0].playCount,1);assert.equal(audioInstances[0].loop,true);assert.match(audioInstances[0].src,/solo-music\.mp3$/);
   advance(16);advance(3001);assert.equal($('soloCountdown').hidden,true);
   assert.equal($('soloThrow').disabled,false);assert.equal($('soloTargets').children.length,2);
   assert.equal($('field').getAttribute('viewBox'),'0 0 1000 600');
-  assert.equal($('soloTargets').children[0].children.at(-1).textContent,'10');
+  assert.equal($('soloTargets').children[0].children.at(-1).textContent,'10');assert.equal($('soloTargets').children[0].children.length,2);assert.equal($('soloTargets').children[0].children[0].tagName,'g');
   assert.equal($('soloTargets').children[1].children.at(-1).textContent,'20');
   assert.equal($('meFig'),undefined);assert.equal($('movePad'),undefined);
   let throwEvent=new Event('pointerdown');Object.assign(throwEvent,{pointerType:'touch',button:0});$('soloThrow').dispatchEvent(throwEvent);
@@ -49,7 +51,7 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
   const y=Number(falling.getAttribute('transform').match(/translate\([^ ]+ ([^)]+)\)/)[1]);
   advance(Math.round(((300-y)/95-.34)*1000));
   $('soloThrow').dispatchEvent(throwEvent);advance(350);
-  assert.equal(falling.children.at(-1).textContent,'10');assert.equal($('soloScore').textContent,'20 / 100');
+  assert.equal(falling.children.at(-1).textContent,'10');assert.equal($('soloScore').textContent,'10 / 100');assert($('soloEffects').children.some(e=>e.children.at(-1).textContent==='Treffer'));
   $('soloThrow').dispatchEvent(throwEvent);advance(350);
   assert.equal($('soloScore').textContent,'30 / 100');assert.equal(records.get('cad-solo-record').best,30);
   // The actual field viewport drives its viewBox. Figure circles are not stretched.
@@ -76,6 +78,10 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
   assert.equal($('soloScore').textContent,'10 / 100');assert.equal($('soloTotal').textContent,'10');
   assert($('soloEffects').children.some(e=>e.children.at(-1).textContent==='−20'));
   assert.equal($('soloHitStatus').textContent,'75 % genau · 1 Fehler');
+  // Same red figure remains visible; each subsequent hit costs another 20.
+  assert(redTarget());$('soloThrow').dispatchEvent(throwEvent);advance(350);
+  assert.equal($('soloScore').textContent,'−10 / 100');
+  assert.equal($('soloHitStatus').textContent,'60 % genau · 2 Fehler');
   Math.random=()=>.5;
 
 
@@ -85,7 +91,7 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
   let up=new Event('pointerup');Object.assign(up,{pointerId:1});$('soloPad').dispatchEvent(up);
   const stopped=$('soloCrosshair').getAttribute('transform');advance(100);assert.equal($('soloCrosshair').getAttribute('transform'),stopped);
   click('soloPause');assert(audioInstances[0].pauseCount>0);const frozen=$('soloClock').textContent;advance(10000);assert.equal($('soloClock').textContent,frozen);
-  click('soloResume');advance(16);advance(61000);assert(app.innerHTML.includes('Zeit abgelaufen'));assert(app.innerHTML.includes('Rote Ziele: −20 Punkte'));assert.equal(frames.size,0);
+  click('soloResume');advance(16);advance(61000);assert(app.innerHTML.includes('Zeit abgelaufen'));assert(app.innerHTML.includes('Rote Ziele: −40 Punkte'));assert.equal(frames.size,0);
   click('soloAgain');advance(16);advance(3100);assert.equal($('soloCountdown').hidden,true);
   doc.visibilityState='hidden';doc.dispatchEvent(new Event('visibilitychange'));assert($('soloPauseOverlay'));click('soloQuit');assert.equal(home,1);assert.equal(frames.size,0);
   controller.show();assert(app.innerHTML.includes('30 P'));click('soloHome');assert.equal(home,2);assert(releases>=2);
@@ -100,6 +106,8 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
     const a=e.getAttribute('aria-label');if(!a?.startsWith('Restpunkte'))return false;
     const [x,y]=xy(e);return Math.hypot(x-500,y-300)<42;
    });
+   if(Number($('soloCottonCount').textContent)<=2&&!$('soloReload').hasPointerCapture(9))hold('pointerdown');
+   if(Number($('soloCottonCount').textContent)>=18&&$('soloReload').hasPointerCapture(9))hold('pointerup');
    if(near&&time-last>=350&&!$('soloThrow').disabled){$('soloThrow').dispatchEvent(throwEvent);last=time;}
    advance(100);
   }
@@ -112,11 +120,18 @@ test('Solo controller: menu, countdown, hit, record, pause, failure, re-entry an
   assert.equal($('soloPowerCount').textContent,5);click('soloPowerSelect');
   assert.equal($('soloWeaponText').textContent,'TURBO');$('soloThrow').dispatchEvent(throwEvent);assert.equal($('soloPowerCount').textContent,4);
   click('soloCottonSelect');assert.equal($('soloWeaponText').textContent,'WERFEN');
-  for(let i=0;i<10;i++)$('soloThrow').dispatchEvent(throwEvent);
-  assert.equal($('soloThrow').disabled,true);assert.equal($('soloWeaponText').textContent,'LÄDT …');
+  for(let i=0;i<20;i++)$('soloThrow').dispatchEvent(throwEvent);
+  assert.equal($('soloThrow').disabled,true);assert.equal($('soloCottonCount').textContent,0);
+  advance(3010);assert.equal($('soloCottonCount').textContent,0);
   click('soloPowerSelect');assert.equal($('soloThrow').disabled,false);$('soloThrow').dispatchEvent(throwEvent);assert.equal($('soloPowerCount').textContent,3);
   click('soloCottonSelect');assert.equal($('soloThrow').disabled,true);
-  advance(3010);assert.equal($('soloThrow').disabled,false);assert.equal($('soloCottonCount').textContent,10);
+  hold('pointerdown');advance(490);assert.equal($('soloCottonCount').textContent,0);advance(510);assert.equal($('soloCottonCount').textContent,2);
+  assert.equal($('soloThrow').disabled,true);hold('pointerup');assert.equal($('soloThrow').disabled,false);
+  $('soloThrow').dispatchEvent(throwEvent);assert.equal($('soloCottonCount').textContent,1);
+  hold('pointerdown');advance(2000);assert.equal($('soloCottonCount').textContent,5);
+  hold('pointercancel');advance(2000);assert.equal($('soloCottonCount').textContent,5);
+  hold('pointerdown');advance(1000);assert.equal($('soloCottonCount').textContent,7);click('soloPause');
+  click('soloResume');advance(16);advance(1000);assert.equal($('soloCottonCount').textContent,7);
   click('soloPause');click('soloQuit');assert.equal(home,3);assert.equal(frames.size,0);
 
  }finally{

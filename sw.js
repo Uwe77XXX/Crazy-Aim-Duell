@@ -1,7 +1,7 @@
-const CACHE='crazy-aim-v0.4.0';
+const CACHE='crazy-aim-v0.4.1';
 const BASE=new URL('./',self.location.href);
 const START=new URL('index.html',BASE).href;
-const FILES=['index.html','style.css','app.js','engine.js','solo.js','solo-ui.js','tilt.js','net.js','avatars.js','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/solo-music.mp3',...Array.from({length:10},(_,i)=>'assets/arenas/level-'+String(i+1).padStart(2,'0')+'.webp')];
+const FILES=['index.html','style.css','app.js','engine.js','hold.js','solo.js','solo-ui.js','tilt.js','net.js','avatars.js','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/solo-music.mp3',...Array.from({length:10},(_,i)=>'assets/arenas/level-'+String(i+1).padStart(2,'0')+'.webp')];
 const CORE=new Set(FILES.map(f=>new URL(f,BASE).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);

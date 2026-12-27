@@ -48,7 +48,7 @@ function worker(){
 }
 test('Worker caches every required local module and both startup forms',async()=>{
  const w=worker();await w.lifecycle('install');
- for(const f of ['index.html','app.js','engine.js','solo.js','solo-ui.js','tilt.js','net.js','avatars.js','style.css','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/solo-music.mp3',...Array.from({length:10},(_,i)=>'assets/arenas/level-'+String(i+1).padStart(2,'0')+'.webp')]){
+ for(const f of ['index.html','app.js','engine.js','hold.js','solo.js','solo-ui.js','tilt.js','net.js','avatars.js','style.css','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/solo-music.mp3',...Array.from({length:10},(_,i)=>'assets/arenas/level-'+String(i+1).padStart(2,'0')+'.webp')]){
   assert(w.requests.includes(base+f));assert(existsSync(fromRoot(f)));
  }
  assert(w.data.has(base));assert(w.data.has(base+'index.html'));
@@ -74,7 +74,7 @@ test('Deployment errors fall back to installed version; successful loads refresh
 });
 test('Worker touches only Crazy Aim requests and previous Crazy Aim caches',async()=>{
  const w=worker();await w.lifecycle('activate');
- assert.deepEqual(w.deleted,['crazy-aim-v0.2.0','crazy-aim-v0.2.1','crazy-aim-v0.2.2','crazy-aim-v0.3.0','crazy-aim-v0.3.1']);
+ assert.deepEqual(w.deleted,['crazy-aim-v0.2.0','crazy-aim-v0.2.1','crazy-aim-v0.2.2','crazy-aim-v0.3.0','crazy-aim-v0.3.1','crazy-aim-v0.4.0']);
  assert.equal(w.request('https://uwe77xxx.github.io/crazy-throw-duell/index.html'),undefined);
  assert.equal(w.request('https://example.com/index.html'),undefined);
  assert.equal(w.request(base+'app.js','cors','POST'),undefined);
